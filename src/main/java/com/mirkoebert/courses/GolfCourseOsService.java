@@ -1,5 +1,6 @@
 package com.mirkoebert.courses;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
@@ -19,19 +20,20 @@ import java.util.Optional;
 @Slf4j
 class GolfCourseOsService {
         private static final String CATALOG = "golfplaetze.json";
-        private final List<GolfCourseOs> courses;
-
-        GolfCourseOsService() {
-                courses = load();
-        }
+        private List<GolfCourseOs> courses;
 
         List<GolfCourseOs> findAll() {
                 log.info("Finding all golf courses");
+                if (courses == null) {
+                        log.error("Golf course catalog {} is not loaded", CATALOG);
+                        return List.of();
+                }
                 log.info("Found {} golf courses", courses.size());
                 return courses;
         }
 
-        private static List<GolfCourseOs> load() {
+        @PostConstruct
+        void load() {
                 log.info("Loading golf courses from {}", CATALOG);
                 final ClassPathResource resource = new ClassPathResource(CATALOG);
                 if (!resource.exists()) {
@@ -61,13 +63,12 @@ class GolfCourseOsService {
                         log.error("Golf course catalog {} has no elements array", CATALOG);
                         throw new IllegalStateException("Golf course catalog " + CATALOG + " has no elements array");
                 }
-                final List<GolfCourseOs> loaded = List.copyOf(elements
+                courses = List.copyOf(elements
                         .valueStream()
                         .map(GolfCourseOsService::toCourse)
                         .flatMap(Optional::stream)
                         .toList());
-                log.info("Loaded {} golf courses from {}", loaded.size(), CATALOG);
-                return loaded;
+                log.info("Loaded {} golf courses from {}", courses.size(), CATALOG);
         }
 
         private static Optional<GolfCourseOs> toCourse(final JsonNode element) {
