@@ -1,0 +1,105 @@
+package com.mirkoebert.courses;
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * OpenStreetMap golf courses from classpath {@code golfplaetze.json}, loaded once at startup.
+ */
+@Service
+@Slf4j
+class GolfCourseOsService {
+        private static final String CATALOG = "golfplaetze.json";
+        private final List<GolfCourseOs> courses;
+
+        GolfCourseOsService() {
+                courses = load();
+        }
+
+        List<GolfCourseOs> findAll() {
+                log.info("Finding all golf courses");
+                log.info("Found {} golf courses", courses.size());
+                return courses;
+        }
+
+        private static List<GolfCourseOs> load() {
+                log.info("Loading golf courses from {}", CATALOG);
+                final ClassPathResource resource = new ClassPathResource(CATALOG);
+                if (!resource.exists()) {
+                        log.error("Golf course catalog {} is missing", CATALOG);
+                        throw new IllegalStateException("Golf course catalog " + CATALOG + " is missing");
+                }
+                final JsonNode root;
+                try (InputStream input = resource.getInputStream()) {
+                        if (input == null) {
+                                log.error("Golf course catalog {} is missing", CATALOG);
+                                throw new IllegalStateException("Golf course catalog " + CATALOG + " is missing");
+                        }
+                        root = JsonMapper.builder().build().readTree(input);
+                } catch (final FileNotFoundException exception) {
+                        log.error("Golf course catalog {} is missing", CATALOG, exception);
+                        throw new IllegalStateException("Golf course catalog " + CATALOG + " is missing", exception);
+                } catch (final IOException | JacksonException exception) {
+                        log.error("Golf course catalog {} is unreadable", CATALOG, exception);
+                        throw new IllegalStateException("Golf course catalog " + CATALOG + " is unreadable", exception);
+                }
+                if (root == null || root.isNull() || root.isMissingNode()) {
+                        log.error("Golf course catalog {} has no elements array", CATALOG);
+                        throw new IllegalStateException("Golf course catalog " + CATALOG + " has no elements array");
+                }
+                final JsonNode elements = root.path("elements");
+                if (elements == null || elements.isNull() || elements.isMissingNode() || !elements.isArray()) {
+                        log.error("Golf course catalog {} has no elements array", CATALOG);
+                        throw new IllegalStateException("Golf course catalog " + CATALOG + " has no elements array");
+                }
+                final List<GolfCourseOs> loaded = List.copyOf(elements
+                        .valueStream()
+                        .map(GolfCourseOsService::toCourse)
+                        .flatMap(Optional::stream)
+                        .toList());
+                log.info("Loaded {} golf courses from {}", loaded.size(), CATALOG);
+                return loaded;
+        }
+
+        private static Optional<GolfCourseOs> toCourse(final JsonNode element) {
+                if (element == null || element.isNull() || element.isMissingNode()) {
+                        log.debug("Skipping golf course element because the element is missing");
+                        return Optional.empty();
+                }
+                final JsonNode idNode = element.path("id");
+                if (idNode == null || idNode.isNull() || idNode.isMissingNode() || !idNode.canConvertToLong()) {
+                        log.debug("Skipping golf course element because its id is missing");
+                        return Optional.empty();
+                }
+                final long id = idNode.asLong();
+                final JsonNode tags = element.path("tags");
+                if (tags == null || tags.isNull() || tags.isMissingNode()) {
+                        log.debug("Skipping golf course {} because its tags are missing", id);
+                        return Optional.empty();
+                }
+                final JsonNode nameNode = tags.path("name");
+                if (nameNode == null || nameNode.isNull() || nameNode.isMissingNode()) {
+                        log.debug("Skipping golf course {} because its name is missing", id);
+                        return Optional.empty();
+                }
+                final String name = nameNode.asString(null);
+                if (name == null) {
+                        log.debug("Skipping golf course {} because its name is missing", id);
+                        return Optional.empty();
+                }
+                if (name.isBlank()) {
+                        log.debug("Skipping golf course {} because its name is blank", id);
+                        return Optional.empty();
+                }
+                return Optional.of(new GolfCourseOs(name, id));
+        }
+}
