@@ -27,7 +27,7 @@ public class WeaknessAnalyzer {
         static final String PLAYING = "playing";
         private static final double SAME_HANDICAP = 0.05;
         private static final double HIGH_HANDICAP = 20;
-        private static final double LOST_BALLS_LIMIT = 1;
+        private static final int LOST_BALLS_LIMIT = 1;
         private static final int ROUND_VOLUME = 10;
         private static final int ENTRIES_PER_TEST = 5;
         private static final double CLUBS_ABOVE_30 = 30;

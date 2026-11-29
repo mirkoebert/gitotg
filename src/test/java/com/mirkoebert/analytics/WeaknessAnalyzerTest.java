@@ -42,12 +42,12 @@ class WeaknessAnalyzerTest {
 
         @Test
         void analyze_addsLongGameAndMentalGame_whenLostBallsAreGreaterThanOne() {
-                assertThat(cut.analyze(baseline().lostBalls(1.1).build())).containsExactly("long game", "mental game");
+                assertThat(cut.analyze(baseline().lostBalls(2).build())).containsExactly("long game", "mental game");
         }
 
         @Test
         void analyze_skipsLostBalls_whenTheValueIsOneOrMissing() {
-                assertThat(cut.analyze(baseline().lostBalls(1.0).build())).isEmpty();
+                assertThat(cut.analyze(baseline().lostBalls(1).build())).isEmpty();
                 assertThat(cut.analyze(baseline().lostBalls(null).build())).isEmpty();
         }
 
@@ -188,7 +188,7 @@ class WeaknessAnalyzerTest {
         private static final class SnapshotBuilder {
                 private Double handicap = 15.0;
                 private Integer shortGameIndex = 15;
-                private Double lostBalls = 1.0;
+                private Integer lostBalls = 1;
                 private List<DatedHandicap> handicaps = List.of(new DatedHandicap(TODAY, 15.0));
                 private long roundsThisYear = 10;
                 private long roundsLastYear = 0;
@@ -205,7 +205,7 @@ class WeaknessAnalyzerTest {
                         return this;
                 }
 
-                SnapshotBuilder lostBalls(final Double value) {
+                SnapshotBuilder lostBalls(final Integer value) {
                         this.lostBalls = value;
                         return this;
                 }

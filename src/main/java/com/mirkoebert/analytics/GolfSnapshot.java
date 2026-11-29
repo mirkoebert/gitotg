@@ -9,7 +9,7 @@ import java.util.List;
 public record GolfSnapshot(
                 Double handicap,
                 Integer shortGameIndex,
-                Double lostBalls,
+                Integer lostBalls,
                 List<DatedHandicap> handicaps,
                 long roundsThisYear,
                 long roundsLastYear,

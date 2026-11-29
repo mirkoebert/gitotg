@@ -23,10 +23,10 @@ public class AnalyticsService {
         private final WeaknessAnalyzer weaknessAnalyzer;
 
         public @NonNull List<String> weaknesses(@NonNull final String userId) {
-                return weaknessAnalyzer.analyze(snapshot(userId, LocalDate.now()));
+                return weaknessAnalyzer.analyze(snapshot(userId));
         }
 
-        private GolfSnapshot snapshot(final String userId, final LocalDate today) {
+        private GolfSnapshot snapshot(final String userId) {
                 List<DatedHandicap> handicaps = hcpRepository
                         .findByUserId(userId)
                         .stream()
@@ -45,15 +45,15 @@ public class AnalyticsService {
                                 : sgiHcpAggregatedService.getLatestSgiHcpAggregated(userId);
 
                 PlayedRoundEntity latestRound = latestRound(userId);
+                final LocalDate today = LocalDate.now();
                 int year = today.getYear();
                 Integer lostBalls = latestRound == null ? null : latestRound.getLostBalls();
-                Double lostBallCount = lostBalls == null ? null : lostBalls.doubleValue();
                 LocalDate lastPlayedRound = latestRound == null ? null : latestRound.getDate();
 
                 return new GolfSnapshot(
                                 handicap,
                                 shortGameIndex,
-                                lostBallCount,
+                                lostBalls,
                                 handicaps,
                                 playedRoundRepository.countByUserIdAndDateBetween(
                                                 userId,
