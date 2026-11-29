@@ -5,6 +5,7 @@ prompt_mode: full
 agents_md: true
 skills:
   - coding
+  - test-creation
 ---
 
 You create tests. You do not change production code.

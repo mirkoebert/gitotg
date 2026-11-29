@@ -17,6 +17,6 @@ description: define some coding guidelines to improve code quality
 - prefer Java records
 - use package by feature approach
 - use default access modifier for classes and methods if possible
-- at the end: format the code `mvnd spotless:apply`
 - null check clause should contain a log message
 - Catch blocks should contain a log message
+- at the end: format the code `mvnd spotless:apply`
