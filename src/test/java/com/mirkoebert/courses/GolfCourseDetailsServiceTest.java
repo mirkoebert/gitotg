@@ -9,32 +9,26 @@ import ch.qos.logback.core.read.ListAppender;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.client.ClientHttpRequest;
-import org.springframework.mock.http.client.MockClientHttpRequest;
-import org.springframework.test.web.client.MockRestServiceServer;
-import org.springframework.test.web.client.ResponseCreator;
-import org.springframework.web.client.ResourceAccessException;
-import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import java.io.IOException;
 import java.net.SocketTimeoutException;
-import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.Arrays;
 import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 class GolfCourseDetailsServiceTest {
 
         private static final String OVERPASS_URL = "https://overpass-api.de/api/interpreter";
@@ -45,8 +39,11 @@ class GolfCourseDetailsServiceTest {
         private static final String TESSIN_NAME = "Golfplatz Tessin";
         private static final long TESSIN_RELATION_ID = 22068593L;
 
+        @Mock
+        private OverpassExchange exchange;
+
+        private OpemStreetmapSecondaryController openStreetMap;
         private GolfCourseDetailsService cut;
-        private MockRestServiceServer server;
         private ListAppender<ILoggingEvent> logAppender;
         private Level previousLevel;
 
@@ -59,9 +56,8 @@ class GolfCourseDetailsServiceTest {
                 logAppender.start();
                 logger.addAppender(logAppender);
 
-                final RestClient.Builder builder = RestClient.builder();
-                server = MockRestServiceServer.bindTo(builder).build();
-                cut = new GolfCourseDetailsService(new OpemStreetmapSecondaryController(builder));
+                openStreetMap = spy(new OpemStreetmapSecondaryController(exchange));
+                cut = new GolfCourseDetailsService(openStreetMap);
         }
 
         @AfterEach
@@ -74,11 +70,11 @@ class GolfCourseDetailsServiceTest {
 
         @Test
         void findDetails_returnsCourse_whenOverpassReturnsPars() throws IOException {
-                expectOverpass(FISCHLAND_RELATION_ID, withSuccess(fixture("fischland.json"), MediaType.APPLICATION_JSON));
+                when(exchange.post(anyString(), anyString(), anyString())).thenReturn(fixture("fischland.json"));
 
                 final GolfCourse course = cut.findDetails(new GolfCourseOs(FISCHLAND_NAME, FISCHLAND_RELATION_ID));
 
-                server.verify();
+                verifyOverpass(FISCHLAND_RELATION_ID);
                 assertThat(course).isNotNull();
                 assertThat(course.getName()).isEqualTo(FISCHLAND_NAME);
                 assertThat(course.getHoles()).hasSize(9);
@@ -89,58 +85,47 @@ class GolfCourseDetailsServiceTest {
 
         @Test
         void findDetails_returnsNull_whenParsAreMissing() throws IOException {
-                expectOverpass(TESSIN_RELATION_ID, withSuccess(fixture("tessin.json"), MediaType.APPLICATION_JSON));
+                when(exchange.post(anyString(), anyString(), anyString())).thenReturn(fixture("tessin.json"));
 
                 final GolfCourse course = cut.findDetails(new GolfCourseOs(TESSIN_NAME, TESSIN_RELATION_ID));
 
-                server.verify();
+                verifyOverpass(TESSIN_RELATION_ID);
                 assertThat(course).isNull();
                 assertThat(errorLogs()).isNotEmpty();
         }
 
         @Test
         void findDetails_returnsNull_whenOverpassTimesOut() {
-                expectOverpass(FISCHLAND_RELATION_ID, (final ClientHttpRequest request) -> {
-                        throw new ResourceAccessException(
-                                        "Read timed out", new SocketTimeoutException("Read timed out"));
-                });
+                when(exchange.post(anyString(), anyString(), anyString())).thenThrow(new RestClientException(
+                                "Read timed out", new SocketTimeoutException("Read timed out")));
 
                 final GolfCourse course = cut.findDetails(new GolfCourseOs(FISCHLAND_NAME, FISCHLAND_RELATION_ID));
 
-                server.verify();
+                verifyOverpass(FISCHLAND_RELATION_ID);
                 assertThat(course).isNull();
                 assertThat(errorLogs()).isNotEmpty();
         }
 
         @Test
         void findDetails_returnsNull_whenAreaIdIsRejected() {
-                expectOverpass(1L, withStatus(HttpStatus.BAD_REQUEST)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .body("{\"remark\":\"runtime error: Area not found\"}"));
+                when(exchange.post(anyString(), anyString(), anyString())).thenThrow(new RestClientResponseException(
+                                "runtime error: Area not found",
+                                HttpStatus.BAD_REQUEST,
+                                "Bad Request",
+                                null,
+                                "{\"remark\":\"runtime error: Area not found\"}".getBytes(StandardCharsets.UTF_8),
+                                StandardCharsets.UTF_8));
 
                 final GolfCourse course = cut.findDetails(new GolfCourseOs("Unknown", 1L));
 
-                server.verify();
+                verifyOverpass(1L);
                 assertThat(course).isNull();
                 assertThat(errorLogs()).isNotEmpty();
         }
 
-        private void expectOverpass(final long relationId, final ResponseCreator responseCreator) {
-                final String query = overpassQuery(relationId);
-                server.expect(requestTo(OVERPASS_URL))
-                                .andExpect(method(HttpMethod.POST))
-                                .andExpect(header("User-Agent", USER_AGENT))
-                                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_FORM_URLENCODED))
-                                .andExpect((final ClientHttpRequest request) -> assertDecodedFormBody(request, query))
-                                .andRespond(responseCreator);
-        }
-
-        private static void assertDecodedFormBody(final ClientHttpRequest request, final String query) {
-                final byte[] rawBody = ((MockClientHttpRequest) request).getBodyAsBytes();
-                final String decoded = URLDecoder.decode(new String(rawBody, StandardCharsets.UTF_8), StandardCharsets.UTF_8);
-                assertThat(decoded).contains("data=");
-                assertThat(decoded).contains(query);
-                assertThat(formField(decoded, "data")).isEqualTo(query);
+        private void verifyOverpass(final long relationId) {
+                verify(openStreetMap).fetchHoleWays(relationId);
+                verify(exchange).post(OVERPASS_URL, USER_AGENT, overpassQuery(relationId));
         }
 
         private static String overpassQuery(final long relationId) {
@@ -148,18 +133,9 @@ class GolfCourseDetailsServiceTest {
                 return "[out:json][timeout:60]; area(id:" + areaId + ")->.a; way[\"golf\"=\"hole\"](area.a); out tags;";
         }
 
-        private static String formField(final String decodedBody, final String name) {
-                final String prefix = name + "=";
-                return Arrays.stream(decodedBody.split("&", -1))
-                                .filter(pair -> pair.startsWith(prefix) || pair.equals(name))
-                                .map(pair -> pair.startsWith(prefix) ? pair.substring(prefix.length()) : "")
-                                .findFirst()
-                                .orElse("");
-        }
-
-        private static byte[] fixture(final String name) throws IOException {
+        private static String fixture(final String name) throws IOException {
                 final ClassPathResource resource = new ClassPathResource(name);
-                return Files.readAllBytes(resource.getFile().toPath());
+                return Files.readString(resource.getFile().toPath());
         }
 
         private List<ILoggingEvent> errorLogs() {
