@@ -84,6 +84,19 @@ class GolfCourseDetailsServiceTest {
         }
 
         @Test
+        void findDetails_returnsNull_whenOverpassJsonIsBroken() {
+                when(exchange.post(anyString(), anyString(), anyString())).thenReturn("{not json");
+
+                final GolfCourse course = cut.findDetails(new GolfCourseOs(FISCHLAND_NAME, FISCHLAND_RELATION_ID));
+
+                verifyOverpass(FISCHLAND_RELATION_ID);
+                assertThat(course).isNull();
+                assertThat(errorLogs())
+                                .extracting(ILoggingEvent::getFormattedMessage)
+                                .anyMatch(message -> message.contains("unreadable"));
+        }
+
+        @Test
         void findDetails_returnsNull_whenParsAreMissing() throws IOException {
                 when(exchange.post(anyString(), anyString(), anyString())).thenReturn(fixture("tessin.json"));
 
