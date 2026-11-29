@@ -20,7 +20,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Slf4j
 public class ConsistencyService {
-
         private static final int ROUND_WINDOW = 10;
         private final GolfCourseCatalog catalog;
         private final PlayedRoundRepository playedRoundRepository;
@@ -91,42 +90,41 @@ public class ConsistencyService {
                 return result;
         }
 
-    private Double consistencyAsOf(List<PlayedRoundEntity> allRoundsSortedDesc, final Year year) {
-            final String courseName = homeCourseNameAsOf(allRoundsSortedDesc, year);
-            if (courseName == null) {
-                    return null;
-            }
-            if (catalog.findByName(courseName).isEmpty()) {
-                    return null;
-            }
-            final List<Integer> totals = allRoundsSortedDesc
-                    .stream()
-                    .filter(r -> courseName.equals(r.getCourseName()))
-                    .filter(r -> r.getDate().getYear() <= year.getValue())
-                    .map(PlayedRoundEntity::getTotalStrokes)
-                    .toList();
-            if (totals.size() < ROUND_WINDOW) {
-                    return null;
-            }
-            return consistencyCalculator.apply(totals);
+        private Double consistencyAsOf(List<PlayedRoundEntity> allRoundsSortedDesc, final Year year) {
+                final String courseName = homeCourseNameAsOf(allRoundsSortedDesc, year);
+                if (courseName == null) {
+                        return null;
+                }
+                if (catalog.findByName(courseName).isEmpty()) {
+                        return null;
+                }
+                final List<Integer> totals = allRoundsSortedDesc
+                        .stream()
+                        .filter(r -> courseName.equals(r.getCourseName()))
+                        .filter(r -> r.getDate().getYear() <= year.getValue())
+                        .map(PlayedRoundEntity::getTotalStrokes)
+                        .toList();
+                if (totals.size() < ROUND_WINDOW) {
+                        return null;
+                }
+                return consistencyCalculator.apply(totals);
+        }
 
-    }
+        private String homeCourseNameAsOf(final List<PlayedRoundEntity> allRoundsSortedDesc, Year year) {
+                final Map<String, Long> counts = allRoundsSortedDesc
+                        .stream()
+                        .filter(r -> r.getDate().getYear() == year.getValue())
+                        .map(PlayedRoundEntity::getCourseName)
+                        .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+                return counts
+                        .entrySet()
+                        .stream()
+                        .max(Map.Entry.comparingByValue())
+                        .map(Map.Entry::getKey)
+                        .orElse(null);
+        }
 
-    private String homeCourseNameAsOf(final List<PlayedRoundEntity> allRoundsSortedDesc, Year year) {
-            final Map<String, Long> counts = allRoundsSortedDesc
-                    .stream()
-                    .filter(r -> r.getDate().getYear() == year.getValue())
-                    .map(PlayedRoundEntity::getCourseName)
-                    .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
-            return counts
-                    .entrySet()
-                    .stream()
-                    .max(Map.Entry.comparingByValue())
-                    .map(Map.Entry::getKey)
-                    .orElse(null);
-    }
-
-    /**
+        /**
          * Home course at {@code asOfInclusive} is the most-played course on or before that date.
          * Fewer than {@value #ROUND_WINDOW} rounds on that course → null.
          */

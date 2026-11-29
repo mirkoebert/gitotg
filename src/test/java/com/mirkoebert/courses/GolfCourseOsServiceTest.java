@@ -20,9 +20,9 @@ class GolfCourseOsServiceTest {
 
                 assertThat(courses).isNotNull().isNotEmpty();
                 assertThat(courses)
-                                .filteredOn(course -> "Golfplatz Tessin".equals(course.name()))
-                                .singleElement()
-                                .extracting(GolfCourseOs::id)
-                                .isEqualTo(22068593L);
+                        .filteredOn(course -> "Golfplatz Tessin".equals(course.name()))
+                        .singleElement()
+                        .extracting(GolfCourseOs::id)
+                        .isEqualTo(22068593L);
         }
 }

@@ -107,7 +107,8 @@ class GMetricMonthAggregator {
                 }
                 final Map<YearMonth, Double> handicapByMonth = handicapByMonth(userId, start);
                 final Map<YearMonth, Integer> eclecticByMonth = eclecticService.getEclecticByMonth(userId, start, end);
-                final Map<YearMonth, Double> consistencyByMonth = consistencyService.getConsistencyByMonth(userId, start, end);
+                final Map<YearMonth, Double> consistencyByMonth =
+                                consistencyService.getConsistencyByMonth(userId, start, end);
                 final Map<YearMonth, Integer> roundsByMonth = playedRoundsByMonth(rounds, start, end);
 
                 final int months = (int) ChronoUnit.MONTHS.between(start, end) + 1;
@@ -147,19 +148,19 @@ class GMetricMonthAggregator {
                 );
         }
 
-    private void fillNullValuesBetweenWith0(List<Integer> playedRounds) {
+        private void fillNullValuesBetweenWith0(List<Integer> playedRounds) {
                 boolean afterFirstNonNullValue = false;
-                for(int i = 0; i < playedRounds.size(); i++){
-                        if (playedRounds.get(i) != null){
+                for (int i = 0; i < playedRounds.size(); i++) {
+                        if (playedRounds.get(i) != null) {
                                 afterFirstNonNullValue = true;
                         }
-                        if (afterFirstNonNullValue && (playedRounds.get(i) == null)){
+                        if (afterFirstNonNullValue && (playedRounds.get(i) == null)) {
                                 playedRounds.set(i, 0);
                         }
                 }
-    }
+        }
 
-    private @NonNull GMetricChartDataDto buildYearlyChartData(
+        private @NonNull GMetricChartDataDto buildYearlyChartData(
                         final String userId,
                         final Year start,
                         final Year end,

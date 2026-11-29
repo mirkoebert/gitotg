@@ -141,7 +141,8 @@ class EclecticServiceTest {
                         ));
                 }
 
-                Map<YearMonth, Integer> byMonth = cut.getEclecticByMonth(testUser, YearMonth.of(2024, 12), YearMonth.of(2025, 3));
+                Map<YearMonth, Integer> byMonth =
+                                cut.getEclecticByMonth(testUser, YearMonth.of(2024, 12), YearMonth.of(2025, 3));
 
                 assertThat(byMonth).doesNotContainKey(YearMonth.of(2024, 12));
                 assertThat(byMonth).doesNotContainKey(YearMonth.of(2025, 1));
@@ -173,8 +174,10 @@ class EclecticServiceTest {
                 }
 
                 Map<Year, Integer> byYear = cut.getEclecticByYear(testUser, Year.of(2025), Year.of(2025));
-                Map<YearMonth, Integer> june = cut.getEclecticByMonth(testUser, YearMonth.of(2025, 6), YearMonth.of(2025, 6));
-                Map<YearMonth, Integer> december = cut.getEclecticByMonth(testUser, YearMonth.of(2025, 12), YearMonth.of(2025, 12));
+                Map<YearMonth, Integer> june =
+                                cut.getEclecticByMonth(testUser, YearMonth.of(2025, 6), YearMonth.of(2025, 6));
+                Map<YearMonth, Integer> december =
+                                cut.getEclecticByMonth(testUser, YearMonth.of(2025, 12), YearMonth.of(2025, 12));
 
                 assertThat(june).containsEntry(YearMonth.of(2025, 6), 81);
                 assertThat(december).containsEntry(YearMonth.of(2025, 12), 36);
@@ -210,7 +213,8 @@ class EclecticServiceTest {
 
                 assertThat(cut.getHomeCourseName(testUser)).isEqualTo(otherTestCourseName);
 
-                Map<YearMonth, Integer> byMonth = cut.getEclecticByMonth(testUser, YearMonth.of(2025, 1), YearMonth.of(2025, 4));
+                Map<YearMonth, Integer> byMonth =
+                                cut.getEclecticByMonth(testUser, YearMonth.of(2025, 1), YearMonth.of(2025, 4));
                 // January must still use course A (then-home), not overall home B (which had 0 rounds then)
                 assertThat(byMonth).containsEntry(YearMonth.of(2025, 1), 81);
                 assertThat(byMonth).containsEntry(YearMonth.of(2025, 4), 36);

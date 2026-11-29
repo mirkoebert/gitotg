@@ -67,7 +67,8 @@ class GolfCourseOsService {
                         .valueStream()
                         .map(GolfCourseOsService::toCourse)
                         .flatMap(Optional::stream)
-                        .toList());
+                        .toList()
+                );
                 log.info("Loaded {} golf courses from {}", courses.size(), CATALOG);
         }
 

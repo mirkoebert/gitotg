@@ -19,14 +19,14 @@ import java.util.List;
 @Service
 @Slf4j
 class GolfCourseDetailsService {
-
         private final OpemStreetmapSecondaryController openStreetMap;
 
         GolfCourseDetailsService(@NonNull final OpemStreetmapSecondaryController openStreetMap) {
                 this.openStreetMap = openStreetMap;
         }
 
-        @Nullable GolfCourse findDetails(@Nullable final GolfCourseOs course) {
+        @Nullable
+        GolfCourse findDetails(@Nullable final GolfCourseOs course) {
                 log.info("Finding golf course details for {}", course == null ? null : course.id());
                 try {
                         return loadDetails(course);
@@ -73,9 +73,7 @@ class GolfCourseDetailsService {
                 if (invalid) {
                         return null;
                 }
-                final List<Hole> sorted = holes.stream()
-                                .sorted(Comparator.comparingInt(Hole::getNumber))
-                                .toList();
+                final List<Hole> sorted = holes.stream().sorted(Comparator.comparingInt(Hole::getNumber)).toList();
                 return GolfCourse.builder().name(course.name()).holes(sorted).build();
         }
 

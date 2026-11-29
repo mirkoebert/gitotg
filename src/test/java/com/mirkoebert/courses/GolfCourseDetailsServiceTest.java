@@ -30,7 +30,6 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class GolfCourseDetailsServiceTest {
-
         private static final String OVERPASS_URL = "https://overpass-api.de/api/interpreter";
         private static final String USER_AGENT = "giotg/1.0 (mirko@ebert-p.com)";
         private static final long AREA_ID_OFFSET = 3_600_000_000L;
@@ -38,10 +37,8 @@ class GolfCourseDetailsServiceTest {
         private static final long FISCHLAND_RELATION_ID = 22076080L;
         private static final String TESSIN_NAME = "Golfplatz Tessin";
         private static final long TESSIN_RELATION_ID = 22068593L;
-
         @Mock
         private OverpassExchange exchange;
-
         private OpemStreetmapSecondaryController openStreetMap;
         private GolfCourseDetailsService cut;
         private ListAppender<ILoggingEvent> logAppender;
@@ -92,8 +89,8 @@ class GolfCourseDetailsServiceTest {
                 verifyOverpass(FISCHLAND_RELATION_ID);
                 assertThat(course).isNull();
                 assertThat(errorLogs())
-                                .extracting(ILoggingEvent::getFormattedMessage)
-                                .anyMatch(message -> message.contains("unreadable"));
+                        .extracting(ILoggingEvent::getFormattedMessage)
+                        .anyMatch(message -> message.contains("unreadable"));
         }
 
         @Test
@@ -109,8 +106,13 @@ class GolfCourseDetailsServiceTest {
 
         @Test
         void findDetails_returnsNull_whenOverpassTimesOut() {
-                when(exchange.post(anyString(), anyString(), anyString())).thenThrow(new RestClientException(
-                                "Read timed out", new SocketTimeoutException("Read timed out")));
+                when(exchange.post(anyString(), anyString(), anyString()))
+                        .thenThrow(
+                                        new RestClientException(
+                                                        "Read timed out",
+                                                        new SocketTimeoutException("Read timed out")
+                                        )
+                        );
 
                 final GolfCourse course = cut.findDetails(new GolfCourseOs(FISCHLAND_NAME, FISCHLAND_RELATION_ID));
 
@@ -121,13 +123,19 @@ class GolfCourseDetailsServiceTest {
 
         @Test
         void findDetails_returnsNull_whenAreaIdIsRejected() {
-                when(exchange.post(anyString(), anyString(), anyString())).thenThrow(new RestClientResponseException(
-                                "runtime error: Area not found",
-                                HttpStatus.BAD_REQUEST,
-                                "Bad Request",
-                                null,
-                                "{\"remark\":\"runtime error: Area not found\"}".getBytes(StandardCharsets.UTF_8),
-                                StandardCharsets.UTF_8));
+                when(exchange.post(anyString(), anyString(), anyString()))
+                        .thenThrow(
+                                        new RestClientResponseException(
+                                                        "runtime error: Area not found",
+                                                        HttpStatus.BAD_REQUEST,
+                                                        "Bad Request",
+                                                        null,
+                                                        "{\"remark\":\"runtime error: Area not found\"}".getBytes(
+                                                                        StandardCharsets.UTF_8
+                                                        ),
+                                                        StandardCharsets.UTF_8
+                                        )
+                        );
 
                 final GolfCourse course = cut.findDetails(new GolfCourseOs("Unknown", 1L));
 
@@ -143,7 +151,9 @@ class GolfCourseDetailsServiceTest {
 
         private static String overpassQuery(final long relationId) {
                 final long areaId = relationId + AREA_ID_OFFSET;
-                return "[out:json][timeout:60]; area(id:" + areaId + ")->.a; way[\"golf\"=\"hole\"](area.a); out tags;";
+                return "[out:json][timeout:60]; area(id:"
+                                + areaId
+                                + ")->.a; way[\"golf\"=\"hole\"](area.a); out tags;";
         }
 
         private static String fixture(final String name) throws IOException {
@@ -152,9 +162,10 @@ class GolfCourseDetailsServiceTest {
         }
 
         private List<ILoggingEvent> errorLogs() {
-                return logAppender.list.stream()
-                                .filter(event -> Level.ERROR.equals(event.getLevel()))
-                                .toList();
+                return logAppender.list
+                        .stream()
+                        .filter(event -> Level.ERROR.equals(event.getLevel()))
+                        .toList();
         }
 
         private static Logger coursesLogger() {

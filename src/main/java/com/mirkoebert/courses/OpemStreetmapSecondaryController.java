@@ -17,11 +17,9 @@ import org.springframework.web.client.RestClientException;
 @Component
 @Slf4j
 class OpemStreetmapSecondaryController {
-
         private static final String OVERPASS_URL = "https://overpass-api.de/api/interpreter";
         private static final String USER_AGENT = "giotg/1.0 (mirko@ebert-p.com)";
         private static final long AREA_ID_OFFSET = 3_600_000_000L;
-
         private final OverpassExchange exchange;
 
         @Autowired
@@ -37,10 +35,13 @@ class OpemStreetmapSecondaryController {
                 this.exchange = exchange;
         }
 
-        @Nullable String fetchHoleWays(final long relationId) {
+        @Nullable
+        String fetchHoleWays(final long relationId) {
                 log.info("Fetching hole ways for relation {}", relationId);
                 final long areaId = relationId + AREA_ID_OFFSET;
-                final String query = "[out:json][timeout:60]; area(id:" + areaId
+                final String query =
+                                "[out:json][timeout:60]; area(id:"
+                                + areaId
                                 + ")->.a; way[\"golf\"=\"hole\"](area.a); out tags;";
                 try {
                         final String body = exchange.post(OVERPASS_URL, USER_AGENT, query);
@@ -61,13 +62,14 @@ class OpemStreetmapSecondaryController {
                 return (final String url, final String userAgent, final String data) -> {
                         final LinkedMultiValueMap<String, String> form = new LinkedMultiValueMap<>();
                         form.add("data", data);
-                        return restClient.post()
-                                        .uri(url)
-                                        .header(HttpHeaders.USER_AGENT, userAgent)
-                                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                                        .body(form)
-                                        .retrieve()
-                                        .body(String.class);
+                        return restClient
+                                .post()
+                                .uri(url)
+                                .header(HttpHeaders.USER_AGENT, userAgent)
+                                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                                .body(form)
+                                .retrieve()
+                                .body(String.class);
                 };
         }
 }

@@ -15,7 +15,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
 class ConsistencyTimelineTest {
-
         private static final String USER_ID = "consistency-timeline-user";
         private static final String COURSE = "Fischland";
         @Autowired
@@ -82,7 +81,6 @@ class ConsistencyTimelineTest {
 
                 assertThat(byYear).containsEntry(Year.of(2025), 8.0);
         }
-
 
         @Test
         void getConsistencyByYear_usesDecember31_ExtendedWindow() {

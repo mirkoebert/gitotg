@@ -18,7 +18,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -29,7 +28,6 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class GMetricMonthAggregatorTest {
-
         private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("MM-yyyy");
         private static final DateTimeFormatter FMT_YEAR = DateTimeFormatter.ofPattern("yyyy");
         @Mock
@@ -262,7 +260,12 @@ class GMetricMonthAggregatorTest {
                 assertThat(result.playedRounds()).hasSize(12);
                 assertThat(result.playedRounds().getLast()).isEqualTo(2);
                 assertThat(result.playedRounds().subList(0, 11)).containsOnlyNulls();
-                assertThat(result.playedRounds().stream().filter(Objects::nonNull).mapToInt(Integer::intValue).sum()).isEqualTo(2);
+                assertThat(result
+                        .playedRounds()
+                        .stream()
+                        .filter(Objects::nonNull)
+                        .mapToInt(Integer::intValue)
+                        .sum()).isEqualTo(2);
                 assertThat(result.labels()).doesNotContain(FMT.format(currentMonth.minusMonths(13)));
                 verify(playedRoundRepository).findByUserId("u");
                 verify(playedRoundRepository, never()).findAll();

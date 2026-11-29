@@ -8,6 +8,6 @@ import org.jspecify.annotations.Nullable;
  */
 @FunctionalInterface
 interface OverpassExchange {
-
-        @Nullable String post(@NonNull String url, @NonNull String userAgent, @NonNull String data);
+        @Nullable
+        String post(@NonNull String url, @NonNull String userAgent, @NonNull String data);
 }

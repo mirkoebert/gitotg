@@ -11,7 +11,6 @@ import org.springframework.web.client.RestClient;
  */
 @Configuration
 class OverpassRestClientConfiguration {
-
         @Bean
         @ConditionalOnMissingBean
         RestClient.Builder overpassRestClientBuilder() {
