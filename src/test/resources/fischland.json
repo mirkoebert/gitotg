@@ -1,0 +1,103 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-11-29T11:22:21Z",
+    "timestamp_areas_base": "2026-11-29T07:43:27Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "way",
+  "id": 1580304507,
+  "tags": {
+    "golf": "hole",
+    "handicap": "5",
+    "par": "5",
+    "ref": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 1580304508,
+  "tags": {
+    "golf": "hole",
+    "handicap": "8",
+    "par": "4",
+    "ref": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 1580304509,
+  "tags": {
+    "golf": "hole",
+    "handicap": "9",
+    "par": "3",
+    "ref": "3"
+  }
+},
+{
+  "type": "way",
+  "id": 1580304510,
+  "tags": {
+    "golf": "hole",
+    "handicap": "2",
+    "par": "5",
+    "ref": "4"
+  }
+},
+{
+  "type": "way",
+  "id": 1580304511,
+  "tags": {
+    "golf": "hole",
+    "handicap": "7",
+    "par": "3",
+    "ref": "5"
+  }
+},
+{
+  "type": "way",
+  "id": 1580304512,
+  "tags": {
+    "golf": "hole",
+    "handicap": "1",
+    "par": "4",
+    "ref": "6"
+  }
+},
+{
+  "type": "way",
+  "id": 1580304513,
+  "tags": {
+    "golf": "hole",
+    "handicap": "3",
+    "par": "4",
+    "ref": "7"
+  }
+},
+{
+  "type": "way",
+  "id": 1580304514,
+  "tags": {
+    "golf": "hole",
+    "handicap": "4",
+    "par": "3",
+    "ref": "8"
+  }
+},
+{
+  "type": "way",
+  "id": 1580304515,
+  "tags": {
+    "golf": "hole",
+    "handicap": "6",
+    "par": "4",
+    "ref": "9"
+  }
+}
+
+  ]
+}
