@@ -26,7 +26,7 @@ Show the user a chart with golf metrics (gmetrics, eclectic) over time. There is
   - 'All' (entire history)
  
 ### Context
-- Templates: `../../src/main/resources/templates`, fragments in `fragments/`.
+- Templates: `src/main/resources/templates`, fragments in `fragments/`.
 - Metrics include: lost balls, bogeys+, double bogeys+.
 
 ## UI / UX
