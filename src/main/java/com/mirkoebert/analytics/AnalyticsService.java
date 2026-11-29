@@ -1,5 +1,6 @@
 package com.mirkoebert.analytics;
 
+import com.mirkoebert.golfmetric.consistency.ConsistencyService;
 import com.mirkoebert.handicap.HcpRepository;
 import com.mirkoebert.playedrounds.PlayedRoundEntity;
 import com.mirkoebert.playedrounds.PlayedRoundRepository;
@@ -7,6 +8,7 @@ import com.mirkoebert.sgi.SgiHcpAggregatedService;
 import com.mirkoebert.sgi.SingleTestResultEntity;
 import com.mirkoebert.sgi.SingleTestResultRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
@@ -15,15 +17,24 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class AnalyticsService {
         private final HcpRepository hcpRepository;
         private final SingleTestResultRepository singleTestResultRepository;
         private final SgiHcpAggregatedService sgiHcpAggregatedService;
         private final PlayedRoundRepository playedRoundRepository;
         private final WeaknessAnalyzer weaknessAnalyzer;
+        private final ConsistencyService consistencyService;
 
         public @NonNull List<String> weaknesses(@NonNull final String userId) {
                 return weaknessAnalyzer.analyze(snapshot(userId));
+        }
+
+        public @NonNull List<AnalyticRuleResult> ruleResults(@NonNull final String userId) {
+                log.info("ruleResults {}", userId);
+                final List<AnalyticRuleResult> results = weaknessAnalyzer.evaluate(snapshot(userId));
+                log.info("ruleResults finished {}", results.size());
+                return results;
         }
 
         private GolfSnapshot snapshot(final String userId) {
@@ -49,6 +60,7 @@ public class AnalyticsService {
                 int year = today.getYear();
                 Integer lostBalls = latestRound == null ? null : latestRound.getLostBalls();
                 LocalDate lastPlayedRound = latestRound == null ? null : latestRound.getDate();
+                final Double consistency = consistencyService.getConsistency(userId);
 
                 return new GolfSnapshot(
                                 handicap,
@@ -67,7 +79,8 @@ public class AnalyticsService {
                                 ),
                                 entries,
                                 lastPlayedRound,
-                                today
+                                today,
+                                consistency
                 );
         }
 

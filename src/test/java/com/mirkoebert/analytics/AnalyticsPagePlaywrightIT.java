@@ -2,6 +2,7 @@ package com.mirkoebert.analytics;
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserType;
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.mirkoebert.handicap.HcpRepository;
@@ -79,6 +80,43 @@ class AnalyticsPagePlaywrightIT {
                 assertThat(page.locator("#weaknesses")).containsText("mental game");
                 assertThat(page.locator("#weaknesses")).containsText("playing");
                 assertThat(page.locator("#weaknesses")).containsText("short game");
+        }
+
+        @Test
+        void analyticsPage_showsRuleResultsForTheSeededHandicap() {
+                page.navigate("http://localhost:" + port + "/about");
+                page.locator("ul.dropdown-menu a[href='/analytics']").evaluate("el => el.click()");
+
+                assertThat(page.locator("#weaknesses")).isVisible();
+                assertThat(page.locator("#rule-results tbody tr")).hasCount(9);
+                assertThat(page.locator("#rule-results")).containsText("High Handicaper");
+                assertThat(page.locator("#rule-results")).containsText("Played Rounds Less Data");
+                assertThat(page.locator("#rule-results")).containsText("Short Game Less Data");
+                assertThat(ruleRow("High Handicaper")).hasCount(1);
+                assertThat(ruleRow("High Handicaper").locator("span.text-danger[data-result='true']")).hasText(
+                                "Not passed"
+                );
+                assertThat(ruleRow("Played Rounds Less Data").locator("span.text-danger[data-result='true']")).hasText(
+                                "Not passed"
+                );
+                assertThat(ruleRow("Short Game Less Data").locator("span.text-danger[data-result='true']")).hasText(
+                                "Not passed"
+                );
+                assertThat(ruleRow("Consistency")).hasCount(1);
+                assertThat(ruleRow("Consistency").locator("span.text-secondary[data-result='unknown']")).hasText(
+                                "Not enough data"
+                );
+        }
+
+        private Locator ruleRow(final String name) {
+                return page
+                        .locator("#rule-results tbody tr")
+                        .filter(new Locator.FilterOptions()
+                                .setHas(page
+                                        .locator("td")
+                                        .getByText(name, new Locator.GetByTextOptions().setExact(true))
+                                )
+                        );
         }
 
         /**
