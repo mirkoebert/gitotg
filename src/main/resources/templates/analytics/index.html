@@ -18,15 +18,14 @@
         <table class="table table-sm" id="rule-results">
             <thead>
             <tr>
-                <th th:text="#{analytics.rules.column.name}">Rule</th>
                 <th th:text="#{analytics.rules.column.result}">Result</th>
+                <th th:text="#{analytics.rules.column.name}">Rule</th>
                 <th th:text="#{analytics.rules.column.description}">Description</th>
                 <th th:text="#{analytics.rules.column.suggested}">Suggested field</th>
             </tr>
             </thead>
             <tbody>
             <tr th:each="item : ${ruleResults}">
-                <td th:text="${item.rule().name()}">High Handicaper</td>
                 <td>
                     <span class="text-secondary" data-result="unknown" th:if="${item.result() == null}">
                         <i aria-hidden="true" class="bi bi-question-circle"></i>
@@ -41,6 +40,7 @@
                         <span th:remove="tag" th:text="#{analytics.rules.passed}">Passed</span>
                     </span>
                 </td>
+                <td th:text="${item.rule().name()}">High Handicaper</td>
                 <td th:text="${item.rule().description()}">Handicap is over 20</td>
                 <td>
                     <span th:each="field, iter : ${item.rule().suggestedFields()}"

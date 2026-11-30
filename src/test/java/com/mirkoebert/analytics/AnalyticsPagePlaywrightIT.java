@@ -84,6 +84,7 @@ class AnalyticsPagePlaywrightIT {
                 page.navigate("http://localhost:" + port + "/about");
                 page.locator("ul.dropdown-menu a[href='/analytics']").evaluate("el => el.click()");
 
+                assertThat(page.locator("#rule-results thead th").first()).hasText("Result");
                 assertThat(page.locator("#rule-results thead")).not().containsText("Reason");
                 assertThat(page.locator("#rule-results tbody tr")).hasCount(9);
                 assertThat(page.locator("#rule-results")).containsText("High Handicaper");
