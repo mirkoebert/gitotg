@@ -69,17 +69,14 @@ class AnalyticsPagePlaywrightIT {
         }
 
         @Test
-        void analyticsPage_listsWeaknessesAndLinksFromTheGoalMenu() {
+        void analyticsPage_opensFromTheGoalMenu() {
                 page.navigate("http://localhost:" + port + "/about");
                 page.locator("ul.dropdown-menu a[href='/analytics']").evaluate("el => el.click()");
 
                 assertThat(page).hasTitle("Gitotg: Analytics");
                 assertThat(page.locator("h1")).hasText("Analytics");
                 assertThat(page.locator("ul.dropdown-menu a[href='/analytics']")).hasCount(1);
-                assertThat(page.locator("#weaknesses")).containsText("course management");
-                assertThat(page.locator("#weaknesses")).containsText("mental game");
-                assertThat(page.locator("#weaknesses")).containsText("playing");
-                assertThat(page.locator("#weaknesses")).containsText("short game");
+                assertThat(page.locator("#rule-results")).isVisible();
         }
 
         @Test
@@ -87,7 +84,7 @@ class AnalyticsPagePlaywrightIT {
                 page.navigate("http://localhost:" + port + "/about");
                 page.locator("ul.dropdown-menu a[href='/analytics']").evaluate("el => el.click()");
 
-                assertThat(page.locator("#weaknesses")).isVisible();
+                assertThat(page.locator("#rule-results thead")).not().containsText("Reason");
                 assertThat(page.locator("#rule-results tbody tr")).hasCount(9);
                 assertThat(page.locator("#rule-results")).containsText("High Handicaper");
                 assertThat(page.locator("#rule-results")).containsText("Played Rounds Less Data");

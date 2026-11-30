@@ -21,7 +21,6 @@
                 <th th:text="#{analytics.rules.column.name}">Rule</th>
                 <th th:text="#{analytics.rules.column.result}">Result</th>
                 <th th:text="#{analytics.rules.column.description}">Description</th>
-                <th th:text="#{analytics.rules.column.reason}">Reason</th>
                 <th th:text="#{analytics.rules.column.suggested}">Suggested field</th>
             </tr>
             </thead>
@@ -43,7 +42,6 @@
                     </span>
                 </td>
                 <td th:text="${item.rule().description()}">Handicap is over 20</td>
-                <td th:text="${item.reason()}">Handicap is over 20</td>
                 <td>
                     <span th:each="field, iter : ${item.rule().suggestedFields()}"
                           th:text="${iter.last} ? ${field} : ${field} + ', '">Short Game</span>
