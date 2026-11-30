@@ -26,10 +26,6 @@ public class AnalyticsService {
         private final WeaknessAnalyzer weaknessAnalyzer;
         private final ConsistencyService consistencyService;
 
-        public @NonNull List<String> weaknesses(@NonNull final String userId) {
-                return weaknessAnalyzer.analyze(snapshot(userId));
-        }
-
         public @NonNull List<AnalyticRuleResult> ruleResults(@NonNull final String userId) {
                 log.info("ruleResults {}", userId);
                 final List<AnalyticRuleResult> results = weaknessAnalyzer.evaluate(snapshot(userId));
