@@ -87,25 +87,32 @@ public class WeaknessAnalyzer {
                 return results;
         }
 
+        private static AnalyticRuleResult evaluated(final AnalyticsRule rule, final Boolean value) {
+                final String suggestions = Boolean.TRUE.equals(value)
+                                ? String.join(", ", rule.suggestedFields())
+                                : "";
+                return new AnalyticRuleResult(rule, value, suggestions);
+        }
+
         private static AnalyticRuleResult shortGame(final GolfSnapshot snapshot) {
                 if (snapshot.handicap() == null || snapshot.shortGameIndex() == null) {
-                        return new AnalyticRuleResult(SHORT_GAME_RULE, null);
+                        return evaluated(SHORT_GAME_RULE, null);
                 }
-                return new AnalyticRuleResult(SHORT_GAME_RULE, snapshot.handicap() < snapshot.shortGameIndex());
+                return evaluated(SHORT_GAME_RULE, snapshot.handicap() < snapshot.shortGameIndex());
         }
 
         private static AnalyticRuleResult lostBalls(final GolfSnapshot snapshot) {
                 if (snapshot.lostBalls() == null) {
-                        return new AnalyticRuleResult(LOST_BALLS_RULE, null);
+                        return evaluated(LOST_BALLS_RULE, null);
                 }
-                return new AnalyticRuleResult(LOST_BALLS_RULE, snapshot.lostBalls() > LOST_BALLS_LIMIT);
+                return evaluated(LOST_BALLS_RULE, snapshot.lostBalls() > LOST_BALLS_LIMIT);
         }
 
         private static AnalyticRuleResult highHandicaper(final GolfSnapshot snapshot) {
                 if (snapshot.handicap() == null) {
-                        return new AnalyticRuleResult(HIGH_HANDICAPER_RULE, null);
+                        return evaluated(HIGH_HANDICAPER_RULE, null);
                 }
-                return new AnalyticRuleResult(HIGH_HANDICAPER_RULE, snapshot.handicap() > HIGH_HANDICAP);
+                return evaluated(HIGH_HANDICAPER_RULE, snapshot.handicap() > HIGH_HANDICAP);
         }
 
         private static AnalyticRuleResult handicapDrop(
@@ -114,34 +121,34 @@ public class WeaknessAnalyzer {
                         final double threshold
         ) {
                 if (sortedUpTo(snapshot.handicaps(), snapshot.today()).size() < 2) {
-                        return new AnalyticRuleResult(rule, null);
+                        return evaluated(rule, null);
                 }
-                return new AnalyticRuleResult(rule, droppedBelow(snapshot.handicaps(), snapshot.today(), threshold));
+                return evaluated(rule, droppedBelow(snapshot.handicaps(), snapshot.today(), threshold));
         }
 
         private static AnalyticRuleResult playedRounds(final GolfSnapshot snapshot) {
                 final long rounds = snapshot.roundsThisYear() + snapshot.roundsLastYear();
-                return new AnalyticRuleResult(PLAYED_ROUNDS_RULE, rounds < ROUND_VOLUME);
+                return evaluated(PLAYED_ROUNDS_RULE, rounds < ROUND_VOLUME);
         }
 
         private static AnalyticRuleResult shortGameEntries(final GolfSnapshot snapshot) {
                 final int total = Arrays.stream(snapshot.shortGameEntriesPerTest()).sum();
-                return new AnalyticRuleResult(SHORT_GAME_DATA_RULE, total < SHORT_GAME_ENTRY_TOTAL);
+                return evaluated(SHORT_GAME_DATA_RULE, total < SHORT_GAME_ENTRY_TOTAL);
         }
 
         private static AnalyticRuleResult lastPlayedRound(final GolfSnapshot snapshot) {
                 final LocalDate lastRound = snapshot.lastPlayedRound();
                 if (lastRound == null) {
-                        return new AnalyticRuleResult(LAST_ROUND_RULE, null);
+                        return evaluated(LAST_ROUND_RULE, null);
                 }
-                return new AnalyticRuleResult(LAST_ROUND_RULE, lastRound.isBefore(snapshot.today().minusMonths(1)));
+                return evaluated(LAST_ROUND_RULE, lastRound.isBefore(snapshot.today().minusMonths(1)));
         }
 
         private static AnalyticRuleResult consistency(final GolfSnapshot snapshot) {
                 if (snapshot.consistency() == null) {
-                        return new AnalyticRuleResult(CONSISTENCY_RULE, null);
+                        return evaluated(CONSISTENCY_RULE, null);
                 }
-                return new AnalyticRuleResult(CONSISTENCY_RULE, snapshot.consistency() > CONSISTENCY_LIMIT);
+                return evaluated(CONSISTENCY_RULE, snapshot.consistency() > CONSISTENCY_LIMIT);
         }
 
         /**

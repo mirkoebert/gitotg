@@ -71,12 +71,16 @@ class WeaknessRuleTest {
 
         @Test
         void evaluate_returnsTrueForLostBalls_whenMoreThanOneIsLost() {
-                assertThat(rule(baseline().lostBalls(2).build(), LOST_BALLS).result()).isTrue();
+                final AnalyticRuleResult result = rule(baseline().lostBalls(2).build(), LOST_BALLS);
+
+                assertThat(result.result()).isTrue();
+                assertThat(result.suggestions()).isEqualTo("Mental Game, Long Game");
         }
 
         @Test
         void evaluate_returnsFalseForLostBalls_whenOneOrFewerAreLost() {
                 assertThat(rule(baseline().lostBalls(1).build(), LOST_BALLS).result()).isFalse();
+                assertThat(rule(baseline().lostBalls(1).build(), LOST_BALLS).suggestions()).isEmpty();
                 assertThat(rule(baseline().lostBalls(0).build(), LOST_BALLS).result()).isFalse();
         }
 
@@ -261,6 +265,12 @@ class WeaknessRuleTest {
                 assertThat(results).allSatisfy((final AnalyticRuleResult result) -> {
                         assertThat(result).isNotNull();
                         assertThat(result.rule()).isNotNull();
+                        if (Boolean.TRUE.equals(result.result())) {
+                                assertThat(result.suggestions())
+                                        .isEqualTo(String.join(", ", result.rule().suggestedFields()));
+                        } else {
+                                assertThat(result.suggestions()).isEmpty();
+                        }
                 });
                 return results
                         .stream()
