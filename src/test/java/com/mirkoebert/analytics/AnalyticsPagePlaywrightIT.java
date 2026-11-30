@@ -94,6 +94,8 @@ class AnalyticsPagePlaywrightIT {
                 assertThat(ruleRow("High Handicaper").locator("span.text-danger[data-result='true']")).hasText(
                                 "Not passed"
                 );
+                assertThat(ruleRow("High Handicaper").locator("td").last()).hasText("Mental Game, Short Game");
+                assertThat(ruleRow("Consistency").locator("td").last()).hasText("");
                 assertThat(ruleRow("Played Rounds Less Data").locator("span.text-danger[data-result='true']")).hasText(
                                 "Not passed"
                 );

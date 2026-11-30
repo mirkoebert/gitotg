@@ -42,10 +42,7 @@
                 </td>
                 <td th:text="${item.rule().name()}">High Handicaper</td>
                 <td th:text="${item.rule().description()}">Handicap is over 20</td>
-                <td>
-                    <span th:each="field, iter : ${item.rule().suggestedFields()}"
-                          th:text="${iter.last} ? ${field} : ${field} + ', '">Short Game</span>
-                </td>
+                <td th:text="${item.suggestions()}">Short Game</td>
             </tr>
             </tbody>
         </table>
