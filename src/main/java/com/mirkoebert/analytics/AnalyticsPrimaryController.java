@@ -15,7 +15,6 @@ public class AnalyticsPrimaryController {
         @GetMapping("/analytics")
         public String page(final Model model) {
                 final String userId = currentUserService.getCurrentUser().id();
-                model.addAttribute("weaknesses", analyticsService.weaknesses(userId));
                 model.addAttribute("ruleResults", analyticsService.ruleResults(userId));
                 return "analytics/index";
         }

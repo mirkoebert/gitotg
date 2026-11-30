@@ -15,11 +15,7 @@
 
 <div class="row justify-content-center">
     <div class="col-12 col-md-10 col-lg-8">
-        <p th:if="${weaknesses.empty}" th:text="#{analytics.empty}">No weaknesses found.</p>
-        <ul class="list-group" id="weaknesses" th:unless="${weaknesses.empty}">
-            <li class="list-group-item" th:each="item : ${weaknesses}" th:text="${item}">short game</li>
-        </ul>
-        <table class="table table-sm mt-4" id="rule-results">
+        <table class="table table-sm" id="rule-results">
             <thead>
             <tr>
                 <th th:text="#{analytics.rules.column.name}">Rule</th>
