@@ -58,15 +58,15 @@ class WeaknessRuleTest {
         void evaluate_returnsNullForShortGame_whenHandicapIsMissing() {
                 final Map<String, AnalyticRuleResult> results = rules(baseline().handicap(null).build());
 
-                assertUnknown(rule(results, SHORT_GAME), "handicap");
-                assertUnknown(rule(results, HIGH_HANDICAPER), "handicap");
+                assertUnknown(rule(results, SHORT_GAME));
+                assertUnknown(rule(results, HIGH_HANDICAPER));
         }
 
         @Test
         void evaluate_returnsNullForShortGame_whenTheShortGameIndexIsMissing() {
                 final AnalyticRuleResult result = rule(baseline().shortGameIndex(null).build(), SHORT_GAME);
 
-                assertUnknown(result, "short game index");
+                assertUnknown(result);
         }
 
         @Test
@@ -82,7 +82,7 @@ class WeaknessRuleTest {
 
         @Test
         void evaluate_returnsNullForLostBalls_whenTheCountIsMissing() {
-                assertUnknown(rule(baseline().lostBalls(null).build(), LOST_BALLS), "lost balls");
+                assertUnknown(rule(baseline().lostBalls(null).build(), LOST_BALLS));
         }
 
         @Test
@@ -97,7 +97,7 @@ class WeaknessRuleTest {
 
         @Test
         void evaluate_returnsNullForHighHandicaper_whenHandicapIsMissing() {
-                assertUnknown(rule(baseline().handicap(null).build(), HIGH_HANDICAPER), "handicap");
+                assertUnknown(rule(baseline().handicap(null).build(), HIGH_HANDICAPER));
         }
 
         @Test
@@ -196,7 +196,7 @@ class WeaknessRuleTest {
 
         @Test
         void evaluate_returnsNullForLastPlayedRound_whenThePlayerHasNoRound() {
-                assertUnknown(rule(baseline().lastRound(null).build(), LAST_ROUND), "played round");
+                assertUnknown(rule(baseline().lastRound(null).build(), LAST_ROUND));
         }
 
         @Test
@@ -211,7 +211,7 @@ class WeaknessRuleTest {
 
         @Test
         void evaluate_returnsNullForConsistency_whenConsistencyIsMissing() {
-                assertUnknown(rule(baseline().consistency(null).build(), CONSISTENCY), "consistency");
+                assertUnknown(rule(baseline().consistency(null).build(), CONSISTENCY));
         }
 
         private void assertOnlyDropsBelow30(final GolfSnapshot snapshot) {
@@ -224,8 +224,8 @@ class WeaknessRuleTest {
         private void assertImprovementUnknown(final GolfSnapshot snapshot) {
                 final Map<String, AnalyticRuleResult> results = rules(snapshot);
 
-                assertUnknown(rule(results, HIGH_HIGH_IMPROVEMENT), "handicap history");
-                assertUnknown(rule(results, HIGH_IMPROVEMENT), "handicap history");
+                assertUnknown(rule(results, HIGH_HIGH_IMPROVEMENT));
+                assertUnknown(rule(results, HIGH_IMPROVEMENT));
         }
 
         private static void assertPassedRule(
@@ -235,7 +235,6 @@ class WeaknessRuleTest {
                         final String... suggestedFields
         ) {
                 assertThat(result.result()).isFalse();
-                assertThat(result.reason()).isNotBlank();
                 final AnalyticsRule rule = result.rule();
                 assertThat(rule).isNotNull();
                 assertThat(rule.name()).isEqualTo(name);
@@ -243,9 +242,8 @@ class WeaknessRuleTest {
                 assertThat(rule.suggestedFields()).containsExactly(suggestedFields);
         }
 
-        private static void assertUnknown(final AnalyticRuleResult result, final String missingInput) {
+        private static void assertUnknown(final AnalyticRuleResult result) {
                 assertThat(result.result()).isNull();
-                assertThat(result.reason()).containsIgnoringCase(missingInput);
         }
 
         private AnalyticRuleResult rule(final GolfSnapshot snapshot, final String name) {
@@ -263,7 +261,6 @@ class WeaknessRuleTest {
                 assertThat(results).allSatisfy((final AnalyticRuleResult result) -> {
                         assertThat(result).isNotNull();
                         assertThat(result.rule()).isNotNull();
-                        assertThat(result.reason()).isNotBlank();
                 });
                 return results
                         .stream()

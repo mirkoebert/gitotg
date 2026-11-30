@@ -81,56 +81,31 @@ public class WeaknessAnalyzer {
                                 consistency(snapshot)
                 );
                 for (final AnalyticRuleResult result : results) {
-                        log.info(
-                                        "rule {} result {} reason {}",
-                                        result.rule().name(),
-                                        result.result(),
-                                        result.reason()
-                        );
+                        log.info("rule {} result {}", result.rule().name(), result.result());
                 }
                 log.info("evaluate finished");
                 return results;
         }
 
         private static AnalyticRuleResult shortGame(final GolfSnapshot snapshot) {
-                if (snapshot.handicap() == null) {
-                        return new AnalyticRuleResult(SHORT_GAME_RULE, null, "No handicap");
+                if (snapshot.handicap() == null || snapshot.shortGameIndex() == null) {
+                        return new AnalyticRuleResult(SHORT_GAME_RULE, null);
                 }
-                if (snapshot.shortGameIndex() == null) {
-                        return new AnalyticRuleResult(SHORT_GAME_RULE, null, "No short game index");
-                }
-                final boolean below = snapshot.handicap() < snapshot.shortGameIndex();
-                return new AnalyticRuleResult(
-                                SHORT_GAME_RULE,
-                                below,
-                                below
-                                                ? "Handicap is below the short game index"
-                                                : "Handicap is not below the short game index"
-                );
+                return new AnalyticRuleResult(SHORT_GAME_RULE, snapshot.handicap() < snapshot.shortGameIndex());
         }
 
         private static AnalyticRuleResult lostBalls(final GolfSnapshot snapshot) {
                 if (snapshot.lostBalls() == null) {
-                        return new AnalyticRuleResult(LOST_BALLS_RULE, null, "No lost balls");
+                        return new AnalyticRuleResult(LOST_BALLS_RULE, null);
                 }
-                final boolean over = snapshot.lostBalls() > LOST_BALLS_LIMIT;
-                return new AnalyticRuleResult(
-                                LOST_BALLS_RULE,
-                                over,
-                                over ? "Lost balls are greater than 1" : "Lost balls are not greater than 1"
-                );
+                return new AnalyticRuleResult(LOST_BALLS_RULE, snapshot.lostBalls() > LOST_BALLS_LIMIT);
         }
 
         private static AnalyticRuleResult highHandicaper(final GolfSnapshot snapshot) {
                 if (snapshot.handicap() == null) {
-                        return new AnalyticRuleResult(HIGH_HANDICAPER_RULE, null, "No handicap");
+                        return new AnalyticRuleResult(HIGH_HANDICAPER_RULE, null);
                 }
-                final boolean over = snapshot.handicap() > HIGH_HANDICAP;
-                return new AnalyticRuleResult(
-                                HIGH_HANDICAPER_RULE,
-                                over,
-                                over ? "Handicap is over 20" : "Handicap is not over 20"
-                );
+                return new AnalyticRuleResult(HIGH_HANDICAPER_RULE, snapshot.handicap() > HIGH_HANDICAP);
         }
 
         private static AnalyticRuleResult handicapDrop(
@@ -139,97 +114,55 @@ public class WeaknessAnalyzer {
                         final double threshold
         ) {
                 if (sortedUpTo(snapshot.handicaps(), snapshot.today()).size() < 2) {
-                        return new AnalyticRuleResult(rule, null, "No handicap history");
+                        return new AnalyticRuleResult(rule, null);
                 }
-                final String drop = dropReason(snapshot.handicaps(), snapshot.today(), threshold);
-                if (drop != null) {
-                        return new AnalyticRuleResult(rule, true, drop);
-                }
-                return new AnalyticRuleResult(rule, false, "No handicap drop below " + threshold);
+                return new AnalyticRuleResult(rule, droppedBelow(snapshot.handicaps(), snapshot.today(), threshold));
         }
 
         private static AnalyticRuleResult playedRounds(final GolfSnapshot snapshot) {
                 final long rounds = snapshot.roundsThisYear() + snapshot.roundsLastYear();
-                final boolean below = rounds < ROUND_VOLUME;
-                return new AnalyticRuleResult(
-                                PLAYED_ROUNDS_RULE,
-                                below,
-                                below ? "Played rounds are below 10" : "Played rounds are not below 10"
-                );
+                return new AnalyticRuleResult(PLAYED_ROUNDS_RULE, rounds < ROUND_VOLUME);
         }
 
         private static AnalyticRuleResult shortGameEntries(final GolfSnapshot snapshot) {
                 final int total = Arrays.stream(snapshot.shortGameEntriesPerTest()).sum();
-                final boolean below = total < SHORT_GAME_ENTRY_TOTAL;
-                return new AnalyticRuleResult(
-                                SHORT_GAME_DATA_RULE,
-                                below,
-                                below
-                                                ? "Short game index entries are below 10"
-                                                : "Short game index entries are not below 10"
-                );
+                return new AnalyticRuleResult(SHORT_GAME_DATA_RULE, total < SHORT_GAME_ENTRY_TOTAL);
         }
 
         private static AnalyticRuleResult lastPlayedRound(final GolfSnapshot snapshot) {
                 final LocalDate lastRound = snapshot.lastPlayedRound();
                 if (lastRound == null) {
-                        return new AnalyticRuleResult(LAST_ROUND_RULE, null, "No played round");
+                        return new AnalyticRuleResult(LAST_ROUND_RULE, null);
                 }
-                final boolean older = lastRound.isBefore(snapshot.today().minusMonths(1));
-                return new AnalyticRuleResult(
-                                LAST_ROUND_RULE,
-                                older,
-                                older
-                                                ? "Last played round is older than one month"
-                                                : "Last played round is not older than one month"
-                );
+                return new AnalyticRuleResult(LAST_ROUND_RULE, lastRound.isBefore(snapshot.today().minusMonths(1)));
         }
 
         private static AnalyticRuleResult consistency(final GolfSnapshot snapshot) {
                 if (snapshot.consistency() == null) {
-                        return new AnalyticRuleResult(CONSISTENCY_RULE, null, "No consistency");
+                        return new AnalyticRuleResult(CONSISTENCY_RULE, null);
                 }
-                final boolean over = snapshot.consistency() > CONSISTENCY_LIMIT;
-                return new AnalyticRuleResult(
-                                CONSISTENCY_RULE,
-                                over,
-                                over ? "Consistency is over 2" : "Consistency is not over 2"
-                );
+                return new AnalyticRuleResult(CONSISTENCY_RULE, snapshot.consistency() > CONSISTENCY_LIMIT);
         }
 
         /**
-         * Reason when a later handicap inside the last year is under {@code threshold} and the previous one was not.
+         * True when a later handicap inside the last year is under {@code threshold} and the previous one was not.
          */
-        private static String dropReason(
+        private static boolean droppedBelow(
                         final List<DatedHandicap> handicaps,
                         final LocalDate today,
                         final double threshold
         ) {
-                LocalDate windowStart = today.minusYears(1);
-                List<DatedHandicap> sorted = sortedUpTo(handicaps, today);
+                final LocalDate windowStart = today.minusYears(1);
+                final List<DatedHandicap> sorted = sortedUpTo(handicaps, today);
                 Double previous = null;
-                LocalDate previousDate = null;
-                for (DatedHandicap point : sorted) {
-                        boolean insideWindow = !point.date().isBefore(windowStart);
-                        if (insideWindow
-                                        && previous != null
-                                        && previous >= threshold
-                                        && point.handicap() < threshold) {
-                                return "Handicap dropped from "
-                                                + previous
-                                                + " on "
-                                                + previousDate
-                                                + " to "
-                                                + point.handicap()
-                                                + " on "
-                                                + point.date()
-                                                + ", below "
-                                                + threshold;
+                for (final DatedHandicap point : sorted) {
+                        final boolean insideWindow = !point.date().isBefore(windowStart);
+                        if (insideWindow && previous != null && previous >= threshold && point.handicap() < threshold) {
+                                return true;
                         }
                         previous = point.handicap();
-                        previousDate = point.date();
                 }
-                return null;
+                return false;
         }
 
         private static List<DatedHandicap> sortedUpTo(final List<DatedHandicap> handicaps, final LocalDate today) {
