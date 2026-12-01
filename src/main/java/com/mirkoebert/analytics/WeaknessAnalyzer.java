@@ -26,10 +26,15 @@ public class WeaknessAnalyzer {
                         "Handicap is below Short Game Index",
                         List.of("Short Game")
         );
-        private static final AnalyticsRule LOST_BALLS_RULE = new AnalyticsRule(
-                        "Lost Balls",
-                        "Lost Balls is greater than 1",
+        private static final AnalyticsRule LOST_BALLS_LOW_CONSISTENCY_RULE = new AnalyticsRule(
+                        "Lost Balls and low Consistency",
+                        "Lost Balls is greater than 1 and consistency is over 1.5",
                         List.of("Mental Game", "Long Game")
+        );
+        private static final AnalyticsRule LOST_BALLS_HIGH_CONSISTENCY_RULE = new AnalyticsRule(
+                        "Lost Balls and high Consistency",
+                        "Lost Balls is greater than 1 and consistency is below 1.5",
+                        List.of("Long Game")
         );
         private static final AnalyticsRule HIGH_HANDICAPER_RULE = new AnalyticsRule(
                         "High Handicaper",
@@ -71,7 +76,8 @@ public class WeaknessAnalyzer {
                 log.info("evaluate started");
                 final List<AnalyticRuleResult> results = List.of(
                                 shortGame(snapshot),
-                                lostBalls(snapshot),
+                                lostBallsLowConsistency(snapshot),
+                                lostBallsHighConsistency(snapshot),
                                 highHandicaper(snapshot),
                                 handicapDrop(snapshot, HIGH_HIGH_IMPROVEMENT_RULE, CLUBS_ABOVE_30),
                                 playedRounds(snapshot),
@@ -101,18 +107,25 @@ public class WeaknessAnalyzer {
                 return evaluated(SHORT_GAME_RULE, snapshot.handicap() < snapshot.shortGameIndex());
         }
 
-        private static AnalyticRuleResult lostBalls(final GolfSnapshot snapshot) {
-                if (snapshot.lostBalls() == null) {
-                        return evaluated(LOST_BALLS_RULE, null);
+        private static AnalyticRuleResult lostBallsLowConsistency(final GolfSnapshot snapshot) {
+                if ((snapshot.lostBalls() == null) || (snapshot.consistency() == null)) {
+                        return evaluated(LOST_BALLS_LOW_CONSISTENCY_RULE, null);
                 }
-                return evaluated(LOST_BALLS_RULE, snapshot.lostBalls() > LOST_BALLS_LIMIT);
+                return evaluated(LOST_BALLS_LOW_CONSISTENCY_RULE, (snapshot.lostBalls() > LOST_BALLS_LIMIT) && (snapshot.consistency() > 1.5));
+        }
+
+        private static AnalyticRuleResult lostBallsHighConsistency(final GolfSnapshot snapshot) {
+                if ((snapshot.lostBalls() == null) || (snapshot.consistency() == null)) {
+                        return evaluated(LOST_BALLS_HIGH_CONSISTENCY_RULE, null);
+                }
+                return evaluated(LOST_BALLS_HIGH_CONSISTENCY_RULE, (snapshot.lostBalls() > LOST_BALLS_LIMIT) && (snapshot.consistency() <= 1.5));
         }
 
         private static AnalyticRuleResult highHandicaper(final GolfSnapshot snapshot) {
                 if (snapshot.handicap() == null) {
                         return evaluated(HIGH_HANDICAPER_RULE, null);
                 }
-                return evaluated(HIGH_HANDICAPER_RULE, snapshot.handicap() > HIGH_HANDICAP);
+                return evaluated(HIGH_HANDICAPER_RULE, (snapshot.handicap() > HIGH_HANDICAP));
         }
 
         private static AnalyticRuleResult handicapDrop(
