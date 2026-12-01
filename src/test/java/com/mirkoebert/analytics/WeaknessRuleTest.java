@@ -306,8 +306,8 @@ class WeaknessRuleTest {
                 // Two unchanged points keep both improvement rules false. One point is not enough history.
                 private List<DatedHandicap> handicaps =
                                 List.of(new DatedHandicap(TODAY.minusMonths(1), 15.0), new DatedHandicap(TODAY, 15.0));
-                private long roundsThisYear = 10;
-                private long roundsLastYear = 0;
+                private int roundsThisYear = 10;
+                private int roundsLastYear = 0;
                 private int[] entries = fiveEach();
                 private LocalDate lastRound = TODAY;
                 private Double consistency = 1.0;
@@ -332,7 +332,7 @@ class WeaknessRuleTest {
                         return this;
                 }
 
-                SnapshotBuilder rounds(final long thisYear, final long lastYear) {
+                SnapshotBuilder rounds(final int thisYear, final int lastYear) {
                         this.roundsThisYear = thisYear;
                         this.roundsLastYear = lastYear;
                         return this;

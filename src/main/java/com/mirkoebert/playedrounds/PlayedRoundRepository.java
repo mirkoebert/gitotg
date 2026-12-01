@@ -11,7 +11,7 @@ public interface PlayedRoundRepository extends JpaRepository<PlayedRoundEntity, 
         @NonNull
         List<PlayedRoundEntity> findByUserId(@NonNull String userId);
 
-        long countByUserIdAndDateBetween(@NonNull String userId, @NonNull LocalDate start, @NonNull LocalDate end);
+        int countByUserIdAndDateBetween(@NonNull String userId, @NonNull LocalDate start, @NonNull LocalDate end);
 
         @NonNull
         List<PlayedRoundEntity> findTop10ByUserIdOrderByDateDesc(@NonNull String userId);
