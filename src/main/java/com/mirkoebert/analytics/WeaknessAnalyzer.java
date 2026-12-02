@@ -4,200 +4,185 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
- * Turns a {@link GolfSnapshot} into the weakness labels from {@code specs/analyzer.md}.
- * <p>
- * Acceptance criterion 2 says the short game index is below the short game index. That comparison is never true.
- * This class treats it as the short game index being below the handicap, which adds {@code long game}.
+ * Evaluates the analytics rules for one {@link GolfSnapshot}.
  */
 @Component
 @Slf4j
 public class WeaknessAnalyzer {
-        static final String SHORT_GAME = "short game";
-        static final String LONG_GAME = "long game";
-        static final String MENTAL_GAME = "mental game";
-        static final String COURSE_MANAGEMENT = "course management";
-        static final String CLUBS = "clubs";
-        static final String NO_PROGRESS = "no progress";
-        static final String PLAYING = "playing";
-        private static final double SAME_HANDICAP = 0.05;
         private static final double HIGH_HANDICAP = 20;
         private static final int LOST_BALLS_LIMIT = 1;
         private static final int ROUND_VOLUME = 10;
-        private static final int ENTRIES_PER_TEST = 5;
         private static final double CLUBS_ABOVE_30 = 30;
         private static final double CLUBS_ABOVE_18 = 18;
+        private static final int SHORT_GAME_ENTRY_TOTAL = 10;
+        private static final double CONSISTENCY_LIMIT = 2;
+        private static final AnalyticsRule SHORT_GAME_RULE = new AnalyticsRule(
+                        "Short Game",
+                        "Handicap is below Short Game Index",
+                        List.of("Short Game")
+        );
+        private static final AnalyticsRule LOST_BALLS_LOW_CONSISTENCY_RULE = new AnalyticsRule(
+                        "Lost Balls and low Consistency",
+                        "Lost Balls is greater than 1 and consistency is over 1.5",
+                        List.of("Mental Game", "Long Game")
+        );
+        private static final AnalyticsRule LOST_BALLS_HIGH_CONSISTENCY_RULE = new AnalyticsRule(
+                        "Lost Balls and high Consistency",
+                        "Lost Balls is greater than 1 and consistency is below 1.5",
+                        List.of("Long Game")
+        );
+        private static final AnalyticsRule HIGH_HANDICAPER_RULE = new AnalyticsRule(
+                        "High Handicaper",
+                        "Handicap is over 20",
+                        List.of("Mental Game", "Short Game")
+        );
+        private static final AnalyticsRule HIGH_HIGH_IMPROVEMENT_RULE = new AnalyticsRule(
+                        "High High Handicaper Improvement",
+                        "Handicap drops below 30",
+                        List.of("Fitting")
+        );
+        private static final AnalyticsRule PLAYED_ROUNDS_RULE = new AnalyticsRule(
+                        "Played Rounds Less Data",
+                        "Played rounds below 10",
+                        List.of("Playing")
+        );
+        private static final AnalyticsRule SHORT_GAME_DATA_RULE = new AnalyticsRule(
+                        "Short Game Less Data",
+                        "Count of Short Game Index entries below 10",
+                        List.of("Short Game")
+        );
+        private static final AnalyticsRule HIGH_IMPROVEMENT_RULE = new AnalyticsRule(
+                        "High Handicaper Improvement",
+                        "Handicap drops below 18",
+                        List.of("Fitting")
+        );
+        private static final AnalyticsRule LAST_ROUND_RULE = new AnalyticsRule(
+                        "Last Played Round",
+                        "Last played round is older than one month",
+                        List.of("Playing")
+        );
+        private static final AnalyticsRule CONSISTENCY_RULE = new AnalyticsRule(
+                        "Consistency",
+                        "Consistency is over 2",
+                        List.of("Course Management")
+        );
 
-        public List<String> analyze(final GolfSnapshot snapshot) {
-                Set<String> weaknesses = new LinkedHashSet<>();
-
-                if (snapshot.handicap() != null && snapshot.shortGameIndex() != null) {
-                        if (snapshot.handicap() < snapshot.shortGameIndex()) {
-                                log.info(
-                                                "Handicap {} is below short game index {}: added {}",
-                                                snapshot.handicap(),
-                                                snapshot.shortGameIndex(),
-                                                SHORT_GAME
-                                );
-                                weaknesses.add(SHORT_GAME);
-                        }
-                        if (snapshot.shortGameIndex() < snapshot.handicap()) {
-                                log.info(
-                                                "Short game index {} is below handicap {}: added {}",
-                                                snapshot.shortGameIndex(),
-                                                snapshot.handicap(),
-                                                LONG_GAME
-                                );
-                                weaknesses.add(LONG_GAME);
-                        }
+        public List<AnalyticRuleResult> evaluate(final GolfSnapshot snapshot) {
+                log.info("evaluate started");
+                final List<AnalyticRuleResult> results = List.of(
+                                shortGame(snapshot),
+                                lostBallsLowConsistency(snapshot),
+                                lostBallsHighConsistency(snapshot),
+                                highHandicaper(snapshot),
+                                handicapDrop(snapshot, HIGH_HIGH_IMPROVEMENT_RULE, CLUBS_ABOVE_30),
+                                playedRounds(snapshot),
+                                shortGameEntries(snapshot),
+                                handicapDrop(snapshot, HIGH_IMPROVEMENT_RULE, CLUBS_ABOVE_18),
+                                lastPlayedRound(snapshot),
+                                consistency(snapshot)
+                );
+                for (final AnalyticRuleResult result : results) {
+                        log.info("rule {} result {}", result.rule().name(), result.result());
                 }
+                log.info("evaluate finished");
+                return results;
+        }
 
-                if (snapshot.lostBalls() != null && snapshot.lostBalls() > LOST_BALLS_LIMIT) {
-                        log.info(
-                                        "Lost balls {} are greater than {}: added {}, {}",
-                                        snapshot.lostBalls(),
-                                        LOST_BALLS_LIMIT,
-                                        LONG_GAME,
-                                        MENTAL_GAME
-                        );
-                        weaknesses.add(LONG_GAME);
-                        weaknesses.add(MENTAL_GAME);
+        private static AnalyticRuleResult evaluated(final AnalyticsRule rule, final Boolean value) {
+                final String suggestions = Boolean.TRUE.equals(value)
+                                ? String.join(", ", rule.suggestedFields())
+                                : "";
+                return new AnalyticRuleResult(rule, value, suggestions);
+        }
+
+        private static AnalyticRuleResult shortGame(final GolfSnapshot snapshot) {
+                if (snapshot.handicap() == null || snapshot.shortGameIndex() == null) {
+                        return evaluated(SHORT_GAME_RULE, null);
                 }
+                return evaluated(SHORT_GAME_RULE, snapshot.handicap() < snapshot.shortGameIndex());
+        }
 
-                if (snapshot.handicap() != null && snapshot.handicap() > HIGH_HANDICAP) {
-                        log.info(
-                                        "Handicap {} is higher than {}: added {}, {}",
-                                        snapshot.handicap(),
-                                        HIGH_HANDICAP,
-                                        COURSE_MANAGEMENT,
-                                        MENTAL_GAME
-                        );
-                        weaknesses.add(COURSE_MANAGEMENT);
-                        weaknesses.add(MENTAL_GAME);
+        private static AnalyticRuleResult lostBallsLowConsistency(final GolfSnapshot snapshot) {
+                if ((snapshot.lostBalls() == null) || (snapshot.consistency() == null)) {
+                        return evaluated(LOST_BALLS_LOW_CONSISTENCY_RULE, null);
                 }
+                return evaluated(LOST_BALLS_LOW_CONSISTENCY_RULE, (snapshot.lostBalls() > LOST_BALLS_LIMIT) && (snapshot.consistency() > 1.5));
+        }
 
-                String droppedBelow30 = dropReason(snapshot.handicaps(), snapshot.today(), CLUBS_ABOVE_30);
-                if (droppedBelow30 != null) {
-                        log.info("{}: added {}", droppedBelow30, CLUBS);
-                        weaknesses.add(CLUBS);
+        private static AnalyticRuleResult lostBallsHighConsistency(final GolfSnapshot snapshot) {
+                if ((snapshot.lostBalls() == null) || (snapshot.consistency() == null)) {
+                        return evaluated(LOST_BALLS_HIGH_CONSISTENCY_RULE, null);
                 }
+                return evaluated(LOST_BALLS_HIGH_CONSISTENCY_RULE, (snapshot.lostBalls() > LOST_BALLS_LIMIT) && (snapshot.consistency() <= 1.5));
+        }
 
-                String stable = stableReason(snapshot.handicaps(), snapshot.today());
-                if (stable != null) {
-                        log.info("{}: added {}", stable, NO_PROGRESS);
-                        weaknesses.add(NO_PROGRESS);
+        private static AnalyticRuleResult highHandicaper(final GolfSnapshot snapshot) {
+                if (snapshot.handicap() == null) {
+                        return evaluated(HIGH_HANDICAPER_RULE, null);
                 }
+                return evaluated(HIGH_HANDICAPER_RULE, (snapshot.handicap() > HIGH_HANDICAP));
+        }
 
-                long rounds = snapshot.roundsThisYear() + snapshot.roundsLastYear();
-                if (rounds < ROUND_VOLUME) {
-                        log.info(
-                                        "Played rounds this year ({}) and last year ({}) total {}: added {}",
-                                        snapshot.roundsThisYear(),
-                                        snapshot.roundsLastYear(),
-                                        rounds,
-                                        PLAYING
-                        );
-                        weaknesses.add(PLAYING);
+        private static AnalyticRuleResult handicapDrop(
+                        final GolfSnapshot snapshot,
+                        final AnalyticsRule rule,
+                        final double threshold
+        ) {
+                if (sortedUpTo(snapshot.handicaps(), snapshot.today()).size() < 2) {
+                        return evaluated(rule, null);
                 }
+                return evaluated(rule, droppedBelow(snapshot.handicaps(), snapshot.today(), threshold));
+        }
 
-                int[] entriesPerTest = snapshot.shortGameEntriesPerTest();
-                for (int testIndex = 0; testIndex < entriesPerTest.length; testIndex++) {
-                        int entries = entriesPerTest[testIndex];
-                        if (entries < ENTRIES_PER_TEST) {
-                                log.info(
-                                                "Short game test {} has {} entries, fewer than {}: added {}",
-                                                testIndex + 1,
-                                                entries,
-                                                ENTRIES_PER_TEST,
-                                                SHORT_GAME
-                                );
-                                weaknesses.add(SHORT_GAME);
-                                break;
-                        }
-                }
+        private static AnalyticRuleResult playedRounds(final GolfSnapshot snapshot) {
+                final long rounds = snapshot.roundsThisYear() + snapshot.roundsLastYear();
+                return evaluated(PLAYED_ROUNDS_RULE, rounds < ROUND_VOLUME);
+        }
 
-                String droppedBelow18 = dropReason(snapshot.handicaps(), snapshot.today(), CLUBS_ABOVE_18);
-                if (droppedBelow18 != null) {
-                        log.info("{}: added {}", droppedBelow18, CLUBS);
-                        weaknesses.add(CLUBS);
-                }
+        private static AnalyticRuleResult shortGameEntries(final GolfSnapshot snapshot) {
+                final int total = Arrays.stream(snapshot.shortGameEntriesPerTest()).sum();
+                return evaluated(SHORT_GAME_DATA_RULE, total < SHORT_GAME_ENTRY_TOTAL);
+        }
 
-                LocalDate lastRound = snapshot.lastPlayedRound();
-                LocalDate oneMonthAgo = snapshot.today().minusMonths(1);
+        private static AnalyticRuleResult lastPlayedRound(final GolfSnapshot snapshot) {
+                final LocalDate lastRound = snapshot.lastPlayedRound();
                 if (lastRound == null) {
-                        log.info("No played round: added {}", PLAYING);
-                        weaknesses.add(PLAYING);
-                } else if (lastRound.isBefore(oneMonthAgo)) {
-                        log.info("Last played round {} is before {}: added {}", lastRound, oneMonthAgo, PLAYING);
-                        weaknesses.add(PLAYING);
+                        return evaluated(LAST_ROUND_RULE, null);
                 }
+                return evaluated(LAST_ROUND_RULE, lastRound.isBefore(snapshot.today().minusMonths(1)));
+        }
 
-                return List.copyOf(weaknesses);
+        private static AnalyticRuleResult consistency(final GolfSnapshot snapshot) {
+                if (snapshot.consistency() == null) {
+                        return evaluated(CONSISTENCY_RULE, null);
+                }
+                return evaluated(CONSISTENCY_RULE, snapshot.consistency() > CONSISTENCY_LIMIT);
         }
 
         /**
-         * Reason when a later handicap inside the last year is under {@code threshold} and the previous one was not.
+         * True when a later handicap inside the last year is under {@code threshold} and the previous one was not.
          */
-        private static String dropReason(
+        private static boolean droppedBelow(
                         final List<DatedHandicap> handicaps,
                         final LocalDate today,
                         final double threshold
         ) {
-                LocalDate windowStart = today.minusYears(1);
-                List<DatedHandicap> sorted = sortedUpTo(handicaps, today);
+                final LocalDate windowStart = today.minusYears(1);
+                final List<DatedHandicap> sorted = sortedUpTo(handicaps, today);
                 Double previous = null;
-                LocalDate previousDate = null;
-                for (DatedHandicap point : sorted) {
-                        boolean insideWindow = !point.date().isBefore(windowStart);
-                        if (insideWindow
-                                        && previous != null
-                                        && previous >= threshold
-                                        && point.handicap() < threshold) {
-                                return "Handicap dropped from "
-                                                + previous
-                                                + " on "
-                                                + previousDate
-                                                + " to "
-                                                + point.handicap()
-                                                + " on "
-                                                + point.date()
-                                                + ", below "
-                                                + threshold;
+                for (final DatedHandicap point : sorted) {
+                        final boolean insideWindow = !point.date().isBefore(windowStart);
+                        if (insideWindow && previous != null && previous >= threshold && point.handicap() < threshold) {
+                                return true;
                         }
                         previous = point.handicap();
-                        previousDate = point.date();
                 }
-                return null;
-        }
-
-        /**
-         * Reason when a handicap on or before a year ago matches every later handicap.
-         */
-        private static String stableReason(final List<DatedHandicap> handicaps, final LocalDate today) {
-                LocalDate windowStart = today.minusYears(1);
-                List<DatedHandicap> sorted = sortedUpTo(handicaps, today);
-                DatedHandicap anchor = null;
-                for (DatedHandicap point : sorted) {
-                        if (!point.date().isAfter(windowStart)) {
-                                anchor = point;
-                        }
-                }
-                if (anchor == null) {
-                        return null;
-                }
-                double baseline = anchor.handicap();
-                for (DatedHandicap point : sorted) {
-                        if (!point.date().isBefore(anchor.date())
-                                        && Math.abs(point.handicap() - baseline) >= SAME_HANDICAP) {
-                                return null;
-                        }
-                }
-                return "Handicap " + baseline + " on " + anchor.date() + " is unchanged through " + today;
+                return false;
         }
 
         private static List<DatedHandicap> sortedUpTo(final List<DatedHandicap> handicaps, final LocalDate today) {
