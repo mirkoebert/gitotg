@@ -8,16 +8,16 @@ import java.util.List;
  * {@code consistency} is absent when it has not been calculated.
  */
 public record GolfSnapshot(
-        Double handicap,
-        Integer shortGameIndex,
-        Integer lostBalls,
-        List<DatedHandicap> handicaps,
-        int roundsThisYear,
-        int roundsLastYear,
-        int[] shortGameEntriesPerTest,
-        LocalDate lastPlayedRound,
-        LocalDate today,
-        Double consistency
+                Double handicap,
+                Integer shortGameIndex,
+                Integer lostBalls,
+                List<DatedHandicap> handicaps,
+                int roundsThisYear,
+                int roundsLastYear,
+                int[] shortGameEntriesPerTest,
+                LocalDate lastPlayedRound,
+                LocalDate today,
+                Double consistency
 ) {
         public static final int SHORT_GAME_TEST_COUNT = 8;
 

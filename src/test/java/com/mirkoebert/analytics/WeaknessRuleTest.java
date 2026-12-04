@@ -27,8 +27,19 @@ class WeaknessRuleTest {
 
                 assertThat(results).hasSize(10);
                 assertPassedRule(results.get(0), SHORT_GAME, "Handicap is below Short Game Index", "Short Game");
-                assertPassedRule(results.get(1), LOST_BALLS_LOW_CONSISTENCY, "Lost Balls is greater than 1 and consistency is over 1.5", "Mental Game", "Long Game");
-                assertPassedRule(results.get(2), LOST_BALLS_HIGH_CONSISTENCY, "Lost Balls is greater than 1 and consistency is below 1.5", "Long Game");
+                assertPassedRule(
+                                results.get(1),
+                                LOST_BALLS_LOW_CONSISTENCY,
+                                "Lost Balls is greater than 1 and consistency is over 1.5",
+                                "Mental Game",
+                                "Long Game"
+                );
+                assertPassedRule(
+                                results.get(2),
+                                LOST_BALLS_HIGH_CONSISTENCY,
+                                "Lost Balls is greater than 1 and consistency is below 1.5",
+                                "Long Game"
+                );
                 assertPassedRule(results.get(3), HIGH_HANDICAPER, "Handicap is over 20", "Mental Game", "Short Game");
                 assertPassedRule(results.get(4), HIGH_HIGH_IMPROVEMENT, "Handicap drops below 30", "Fitting");
                 assertPassedRule(results.get(5), PLAYED_ROUNDS, "Played rounds below 10", "Playing");
@@ -76,7 +87,7 @@ class WeaknessRuleTest {
                 final AnalyticRuleResult result = rule(baseline().lostBalls(2).build(), LOST_BALLS_LOW_CONSISTENCY);
 
                 assertThat(result.result()).isFalse();
-//                assertThat(result.suggestions()).isEqualTo("Mental Game, Long Game");
+                //                assertThat(result.suggestions()).isEqualTo("Mental Game, Long Game");
         }
 
         @Test
@@ -268,8 +279,10 @@ class WeaknessRuleTest {
                         assertThat(result).isNotNull();
                         assertThat(result.rule()).isNotNull();
                         if (Boolean.TRUE.equals(result.result())) {
-                                assertThat(result.suggestions())
-                                        .isEqualTo(String.join(", ", result.rule().suggestedFields()));
+                                assertThat(result.suggestions()).isEqualTo(String.join(
+                                                ", ",
+                                                result.rule().suggestedFields()
+                                ));
                         } else {
                                 assertThat(result.suggestions()).isEmpty();
                         }
