@@ -15,7 +15,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
+import java.text.Collator;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
@@ -102,6 +105,20 @@ class ImportCoursePrimaryControllerIT {
 
         @SneakyThrows
         @Test
+        void getImport_listsCoursesInAlphabeticOrder() {
+                final String html = page("en");
+                final List<String> names = html
+                        .lines()
+                        .map(String::trim)
+                        .filter(line -> line.startsWith("<span>") && line.endsWith("</span>"))
+                        .map(line -> line.substring("<span>".length(), line.length() - "</span>".length()))
+                        .toList();
+
+                assertThat(names).isNotEmpty().isSortedAccordingTo(germanNameOrder());
+        }
+
+        @SneakyThrows
+        @Test
         void getImport_courseAlreadyStored_hidesCourse() {
                 golfCourseRepository.save(GolfCourse
                         .builder()
@@ -181,6 +198,12 @@ class ImportCoursePrimaryControllerIT {
                         .getContentAsString();
                 verify(currentUserService, atLeastOnce()).getCurrentUser();
                 return html;
+        }
+
+        private static Comparator<String> germanNameOrder() {
+                final Collator collator = Collator.getInstance(Locale.GERMAN);
+                collator.setStrength(Collator.SECONDARY);
+                return (left, right) -> collator.compare(left, right);
         }
 
         @SneakyThrows

@@ -10,6 +10,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import java.text.Collator;
+import java.util.Comparator;
+import java.util.Locale;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -68,6 +71,20 @@ class GolfCourseImportServiceTest {
         }
 
         @Test
+        void findImportable_sortsByGermanNameIgnoringCase() {
+                final GolfCourseOs zoo = new GolfCourseOs("Zoo", 3L);
+                final GolfCourseOs alpha = new GolfCourseOs("alpha", 1L);
+                final GolfCourseOs aeppel = new GolfCourseOs("Äppel", 2L);
+                when(golfCourseOsService.findAll()).thenReturn(List.of(zoo, alpha, aeppel));
+                when(golfCourseRepository.findAll()).thenReturn(List.of());
+
+                assertThat(cut.findImportable())
+                        .extracting(GolfCourseOs::name)
+                        .isSortedAccordingTo(germanNameOrder())
+                        .containsExactly("alpha", "Äppel", "Zoo");
+        }
+
+        @Test
         void importCourse_unknownId_returnsFalse() {
                 when(golfCourseOsService.findAll()).thenReturn(List.of(STORED, AVAILABLE));
 
@@ -123,5 +140,11 @@ class GolfCourseImportServiceTest {
 
         private static Logger importLogger() {
                 return (Logger) LoggerFactory.getLogger(GolfCourseImportService.class);
+        }
+
+        private static Comparator<String> germanNameOrder() {
+                final Collator collator = Collator.getInstance(Locale.GERMAN);
+                collator.setStrength(Collator.SECONDARY);
+                return (left, right) -> collator.compare(left, right);
         }
 }

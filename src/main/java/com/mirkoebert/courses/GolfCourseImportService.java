@@ -8,8 +8,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
+import java.text.Collator;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -64,7 +67,14 @@ class GolfCourseImportService {
                         .stream()
                         .filter(GolfCourseImportService::present)
                         .filter(course -> !storedOsmIds.contains(course.id()))
+                        .sorted(byName())
                         .toList();
+        }
+
+        private static Comparator<GolfCourseOs> byName() {
+                final Collator collator = Collator.getInstance(Locale.GERMAN);
+                collator.setStrength(Collator.SECONDARY);
+                return Comparator.comparing(GolfCourseOs::name, Comparator.nullsLast(collator));
         }
 
         private boolean saveCourse(final long osmId) {
