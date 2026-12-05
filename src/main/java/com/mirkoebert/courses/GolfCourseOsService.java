@@ -11,6 +11,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -67,9 +68,23 @@ class GolfCourseOsService {
                         .valueStream()
                         .map(GolfCourseOsService::toCourse)
                         .flatMap(Optional::stream)
+                        .filter(GolfCourseOsService::withoutRange)
                         .toList()
                 );
                 log.info("Loaded {} golf courses from {}", courses.size(), CATALOG);
+        }
+
+        private static boolean withoutRange(final GolfCourseOs course) {
+                final String name = course.name();
+                if (name == null) {
+                        log.error("Golf course {} has no name", course.id());
+                        return false;
+                }
+                if (name.toLowerCase(Locale.ROOT).contains("range")) {
+                        log.debug("Skipping golf course {} because its name contains range", course.id());
+                        return false;
+                }
+                return true;
         }
 
         private static Optional<GolfCourseOs> toCourse(final JsonNode element) {
