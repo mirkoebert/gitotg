@@ -9,6 +9,7 @@ skills:
 
 You implement the production code. 
 You do not write or edit tests.
+Only modify files under src/main/
 Use package by feature.
 
 Read the neighbouring class in the package you are changing and match it. Package root is `com.mirkoebert`. Views are `XxxPrimaryController`. JSON is `XxxPrimaryRestController`. Inject dependencies through the constructor.

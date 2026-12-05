@@ -2,6 +2,7 @@ package com.mirkoebert.courses;
 
 import com.mirkoebert.playedrounds.GolfCourse;
 import com.mirkoebert.playedrounds.Hole;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -18,12 +19,9 @@ import java.util.List;
  */
 @Service
 @Slf4j
+@RequiredArgsConstructor
 class GolfCourseDetailsService {
         private final OpemStreetmapSecondaryController openStreetMap;
-
-        GolfCourseDetailsService(@NonNull final OpemStreetmapSecondaryController openStreetMap) {
-                this.openStreetMap = openStreetMap;
-        }
 
         @Nullable
         GolfCourse findDetails(@Nullable final GolfCourseOs course) {

@@ -9,7 +9,7 @@ description: define some coding guidelines to improve code quality
 - final internal objects 
 - use JSpecify annoations for method parameters and return values
 - use Spring stereotypes and dependency injection
-- Constructor injection only, no field injection.
+- Constructor injection only, no field injection, use Lombock annotation
 - prefer Java streams instead of loops
 - add log statements in service methods at the beginning and at the end
 - use Lombock annotations
