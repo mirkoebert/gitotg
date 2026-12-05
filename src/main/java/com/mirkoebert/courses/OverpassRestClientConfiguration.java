@@ -1,19 +1,33 @@
 package com.mirkoebert.courses;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.jspecify.annotations.NonNull;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestClient;
 
 /**
- * Supplies the {@link RestClient.Builder} used to call the Overpass API.
- * Spring Boot 4.2 does not auto-configure one unless the restclient starter is on the classpath.
+ * Supplies the {@link OverpassExchange} used to call the Overpass API.
+ * The {@link RestClient.Builder} comes from {@code spring-boot-starter-restclient}.
  */
 @Configuration
 class OverpassRestClientConfiguration {
         @Bean
-        @ConditionalOnMissingBean
-        RestClient.Builder overpassRestClientBuilder() {
-                return RestClient.builder();
+        OverpassExchange overpassExchange(final RestClient.@NonNull Builder restClientBuilder) {
+                final RestClient restClient = restClientBuilder.build();
+                return (final String url, final String userAgent, final String data) -> {
+                        final LinkedMultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+                        form.add("data", data);
+                        return restClient
+                                .post()
+                                .uri(url)
+                                .header(HttpHeaders.USER_AGENT, userAgent)
+                                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                                .body(form)
+                                .retrieve()
+                                .body(String.class);
+                };
         }
 }
