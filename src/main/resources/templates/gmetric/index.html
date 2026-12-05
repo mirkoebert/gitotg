@@ -37,6 +37,56 @@
     <canvas id="lineChart"></canvas>
 </div>
 
+<h2 class="h5 mt-4 mb-2" id="metric-legend-heading" th:text="#{gmetric.legend.heading}">Legend</h2>
+<div class="table-responsive">
+    <table class="table table-sm" id="metric-legend">
+        <thead>
+        <tr>
+            <th th:text="#{gmetric.legend.column.metric}">Metric</th>
+            <th th:text="#{gmetric.legend.column.description}">Description</th>
+            <th th:text="#{gmetric.legend.column.target}">Target group</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td th:text="#{gmetric.type.lostBalls}">Lost Balls</td>
+            <td th:text="#{gmetric.legend.lostBalls}">Count of lost balls per round</td>
+            <td th:text="#{gmetric.legend.group.high}">High handicapper</td>
+        </tr>
+        <tr>
+            <td th:text="#{gmetric.type.doubleBogey}">Double Bogey+</td>
+            <td th:text="#{gmetric.legend.doubleBogey}">Count of double bogeys or higher per round</td>
+            <td th:text="#{gmetric.legend.group.high}">High handicapper</td>
+        </tr>
+        <tr>
+            <td th:text="#{gmetric.type.bogey}">Bogey+</td>
+            <td th:text="#{gmetric.legend.bogey}">Count of bogeys or higher per round</td>
+            <td th:text="#{gmetric.legend.group.mid}">Mid handicapper</td>
+        </tr>
+        <tr>
+            <td th:text="#{gmetric.type.handicap}">Handicap</td>
+            <td th:text="#{gmetric.legend.handicap}">Official handicap, the number everyone wants to improve</td>
+            <td th:text="#{gmetric.legend.group.all}">All</td>
+        </tr>
+        <tr>
+            <td th:text="#{gmetric.type.eclectic}">Eclectic</td>
+            <td th:text="#{gmetric.legend.eclectic}">Eclectic of your home course over the last 10 rounds or the year</td>
+            <td th:text="#{gmetric.legend.group.all}">All</td>
+        </tr>
+        <tr>
+            <td th:text="#{gmetric.type.consistency}">Consistency</td>
+            <td th:text="#{gmetric.legend.consistency}">How strongly your stroke count fluctuates on your home course. Low numbers are better</td>
+            <td th:text="#{gmetric.legend.group.mid}">Mid handicapper</td>
+        </tr>
+        <tr>
+            <td th:text="#{gmetric.type.playedRounds}">Played Rounds</td>
+            <td th:text="#{gmetric.legend.playedRounds}">Played rounds per month or per year. It shows how often you play</td>
+            <td th:text="#{gmetric.legend.group.all}">All</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
 <script th:inline="javascript">
     const chartTitle = /*[[#{gmetric.chartTitle}]]*/ 'Golf Metrics Monthly';
     const labelLostBalls = /*[[#{gmetric.type.lostBalls}]]*/ 'Lost Balls';

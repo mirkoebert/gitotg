@@ -193,6 +193,40 @@ public class MetricsPageSteps {
                 assertThat(chart).containsPattern("\"playedRounds\"\\s*:\\s*\\[[^\\]]*[1-9]");
         }
 
+        @Then("A legend below the chart explains each metric")
+        public void aLegendBelowTheChartExplainsEachMetric() throws Exception {
+                assertThat(pageHtml.indexOf("id=\"lineChart\"")).isLessThan(pageHtml.indexOf("id=\"metric-legend\""));
+                assertThat(pageHtml).contains("id=\"metric-legend-heading\"");
+                assertThat(pageHtml).contains("Legend");
+                assertThat(pageHtml).contains("Count of lost balls per round");
+                assertThat(pageHtml).contains("Count of double bogeys or higher per round");
+                assertThat(pageHtml).contains("Count of bogeys or higher per round");
+                assertThat(pageHtml).contains("Official handicap, the number everyone wants to improve");
+                assertThat(pageHtml).contains("Eclectic of your home course over the last 10 rounds or the year");
+                assertThat(pageHtml).contains(
+                                "How strongly your stroke count fluctuates on your home course. Low numbers are better"
+                );
+                assertThat(pageHtml).contains("Played rounds per month or per year. It shows how often you play");
+                assertThat(pageHtml).contains("High handicapper");
+                assertThat(pageHtml).contains("Mid handicapper");
+                assertThat(pageHtml).contains(">All<");
+
+                String german = mockMvc
+                        .perform(get("/gmetric").param("lang", "de"))
+                        .andExpect(status().isOk())
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString();
+                assertThat(german).contains("Legende");
+                assertThat(german).contains("Anzahl verlorener Bälle pro Runde");
+                assertThat(german).contains(
+                                "Wie stark die Schlagzahl auf dem Heimatplatz schwankt. Niedrige Werte sind besser"
+                );
+                assertThat(german).contains("Hohes Handicap");
+                assertThat(german).contains("Mittleres Handicap");
+                assertThat(german).contains(">Alle<");
+        }
+
         private String chartJson(String range) throws Exception {
                 MvcResult result = mockMvc
                         .perform(get("/api/gmetric/chart-data").param("range", range))
