@@ -4,7 +4,9 @@
 Add Legend to metrics page to explain the metrics
 
 ## Desired behavior
-Show a list of metrics and a description below the chart
+Show a list of metrics and a description below the chart.
+
+Affected file: src/main/resources/templates/gmetric/index.html
 
 
 Legend
