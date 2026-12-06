@@ -42,10 +42,10 @@ public class CourseService {
                         @NonNull final List<Integer> holeStrokes,
                         Integer lostBalls
         ) {
-                log.info("submitRound");
+                log.info("submitRound for course {}", courseName);
                 val course = catalog.findByName(courseName);
                 if (course.isEmpty() || course.get().getHoles().size() != holeStrokes.size()) {
-                        log.warn("Round submission mismatch: course {}, holes {}", courseName, holeStrokes.size());
+                        log.warn("Round submission mismatch: course {} {}, holes {}", courseName, course, holeStrokes.size());
                         return false;
                 }
 
