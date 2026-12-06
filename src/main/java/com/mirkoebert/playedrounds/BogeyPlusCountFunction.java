@@ -12,11 +12,11 @@ import java.util.function.ToIntFunction;
 @Slf4j
 @RequiredArgsConstructor
 public class BogeyPlusCountFunction implements ToIntFunction<PlayedRoundDto> {
-        private final GolfCourseCatalog catalog;
+        private final GolfCourseLookup golfCourseLookup;
 
         @Override
         public int applyAsInt(@NonNull final PlayedRoundDto round) {
-                val course = catalog.findByName(round.getCourseName());
+                val course = golfCourseLookup.findByName(round.getCourseName());
                 if (course.isEmpty()) {
                         log.warn("Cannot count double bogeys: unknown course {}", round.getCourseName());
                         return 0;

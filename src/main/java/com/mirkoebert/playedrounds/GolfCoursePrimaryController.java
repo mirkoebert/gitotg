@@ -21,7 +21,7 @@ import java.time.LocalDate;
 public class GolfCoursePrimaryController {
         private final CourseService courseService;
         private final CurrentUserService currentUserService;
-        private final GolfCourseCatalog catalog;
+        private final GolfCourseLookup golfCourseLookup;
 
         private static PlayedRoundDto emptyForm() {
                 return PlayedRoundDto.builder().selectedDate(LocalDate.now()).build();
@@ -31,7 +31,7 @@ public class GolfCoursePrimaryController {
         public String getPage(final Model model) {
                 log.info("Get golf course page");
                 final CurrentUser u = currentUserService.getCurrentUser();
-                model.addAttribute("courses", catalog.findAll());
+                model.addAttribute("courses", golfCourseLookup.findAll());
                 model.addAttribute("round", emptyForm());
                 model.addAttribute("rounds", courseService.findRoundsForUser(u.id()));
                 return "golfcourse/index";
@@ -56,7 +56,7 @@ public class GolfCoursePrimaryController {
                         model.addAttribute("error", "golfcourse.error.mismatch");
                 }
 
-                model.addAttribute("courses", catalog.findAll());
+                model.addAttribute("courses", golfCourseLookup.findAll());
                 model.addAttribute("round", emptyForm());
                 model.addAttribute("rounds", courseService.findRoundsForUser(u.id()));
                 return "golfcourse/index";

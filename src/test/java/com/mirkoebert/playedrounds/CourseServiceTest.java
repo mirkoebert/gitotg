@@ -19,13 +19,16 @@ import static org.mockito.Mockito.*;
                 DoubleBogeyPlusCountFunction.class,
                 BogeyPlusCountFunction.class,
                 GMetricRepository.class,
-                GolfCourseCatalog.class
+                GolfCourseCatalog.class,
+                GolfCourseLookup.class
 })
 class CourseServiceTest {
         @Autowired
         private CourseService cut;
         @MockitoBean
         private PlayedRoundRepository playedRoundRepository;
+        @MockitoBean
+        private GolfCourseRepository golfCourseRepository;
         @MockitoBean
         private GMetricRepository repo;
         @Autowired
@@ -50,6 +53,37 @@ class CourseServiceTest {
                                 .build()
                         );
                 verify(repo, times(3)).save(any());
+        }
+
+        @Test
+        void submitRound_savesStoredCourse_whenHoleCountMatches() {
+                when(golfCourseRepository.findAll()).thenReturn(List.of(GolfCourse
+                        .builder()
+                        .osmId(42L)
+                        .name("Imported Dunes")
+                        .holes(List.of(
+                                Hole.builder().number(1).par(4).build(),
+                                Hole.builder().number(2).par(5).build()
+                        ))
+                        .build()));
+                final List<Integer> played = List.of(4, 7);
+
+                boolean result = cut.submitRound("u1", "Imported Dunes", LocalDate.of(2026, 2, 2), played, 1);
+
+                assertThat(result).isTrue();
+                verify(playedRoundRepository)
+                        .save(PlayedRoundEntity
+                                .builder()
+                                .userId("u1")
+                                .date(LocalDate.of(2026, 2, 2))
+                                .courseName("Imported Dunes")
+                                .holeStrokes(played)
+                                .lostBalls(1)
+                                .doubleBogeysPlus(1)
+                                .bogeysPlus(1)
+                                .build()
+                        );
+                verify(repo, times(2)).save(any());
         }
 
         @Test

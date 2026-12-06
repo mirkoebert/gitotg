@@ -4,13 +4,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import java.time.LocalDate;
 import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @ExtendWith(SpringExtension.class)
-@Import({BogeyPlusCountFunction.class, GolfCourseCatalog.class})
+@Import({BogeyPlusCountFunction.class, GolfCourseLookup.class, GolfCourseCatalog.class})
+@MockitoBean(types = GolfCourseRepository.class)
 class BogeyPlusCountFunctionTest {
         @Autowired
         private BogeyPlusCountFunction cut;
