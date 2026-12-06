@@ -54,8 +54,21 @@
                 <li>
                     <a class="nav-link" th:href="@{/analytics}" th:text="#{nav.analytics}">Analytics</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:href="@{/golfcourse}" th:text="#{nav.golfcourse}">Played Rounds</a>
+                <li class="nav-item dropdown">
+                    <a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#"
+                       role="button"
+                       th:text="#{nav.golfcourse}">
+                        Played Rounds
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" th:href="@{/golfcourse}" th:text="#{nav.golfcourse.addRound}">Add Round</a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" th:href="@{/golfcourse/import}"
+                               th:text="#{nav.golfcourse.importCourse}">Import course</a>
+                        </li>
+                    </ul>
                 </li>
                 <li class="nav-item dropdown">
                     <a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#"

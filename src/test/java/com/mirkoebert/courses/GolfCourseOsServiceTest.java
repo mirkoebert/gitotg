@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import java.util.List;
+import java.util.Locale;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @ExtendWith(SpringExtension.class)
@@ -24,5 +25,14 @@ class GolfCourseOsServiceTest {
                         .singleElement()
                         .extracting(GolfCourseOs::id)
                         .isEqualTo(22068593L);
+        }
+
+        @Test
+        void findAll_omitsCoursesWhoseNameContainsRange() {
+                assertThat(cut.findAll())
+                        .extracting(GolfCourseOs::name)
+                        .isNotEmpty()
+                        .noneMatch(name -> name.toLowerCase(Locale.ROOT).contains("range"))
+                        .doesNotContain("Driving Range", "Golf Range Frankfurt", "GolfRange Nürnberg");
         }
 }

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="#{importcourse.title}">Gitotg: Import course</title>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <th:block th:insert="~{fragments/head :: favicons}"></th:block>
+</head>
+<body class="container mt-3 mt-md-5">
+<div th:insert="~{fragments/navbar :: navbar}"></div>
+
+<h1 class="text-center mb-4" th:text="#{importcourse.heading}">Import course</h1>
+
+<div th:if="${error}" class="alert alert-danger" th:text="#{${error}}"></div>
+
+<p th:if="${courses == null or courses.isEmpty()}" th:text="#{importcourse.empty}">No courses to import</p>
+
+<div class="my-4" th:each="course : ${courses}">
+    <form method="post" th:action="@{/golfcourse/import}">
+        <input name="osmId" th:value="${course.id}" type="hidden">
+        <span th:text="${course.name}">Course</span>
+        <button th:text="#{importcourse.action}" type="submit">Import</button>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" defer></script>
+</body>
+</html>
