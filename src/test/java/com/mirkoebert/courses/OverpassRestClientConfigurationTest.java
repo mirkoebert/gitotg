@@ -64,9 +64,11 @@ class OverpassRestClientConfigurationTest {
                 final OverpassExchange cut = exchange(builder);
 
                 assertThatThrownBy(() -> cut.post(URL, USER_AGENT, "query"))
-                        .isInstanceOfSatisfying(RestClientResponseException.class, exception -> assertThat(
-                                exception.getStatusCode().isSameCodeAs(HttpStatus.BAD_GATEWAY)
-                        ).isTrue());
+                        .isInstanceOfSatisfying(RestClientResponseException.class, exception -> assertThat(exception
+                                .getStatusCode()
+                                .isSameCodeAs(HttpStatus.BAD_GATEWAY)
+                        )
+                                .isTrue());
                 assertThat(warnings()).isNotEmpty();
                 server.verify();
         }
@@ -79,15 +81,18 @@ class OverpassRestClientConfigurationTest {
                 final OverpassExchange cut = exchange(builder);
 
                 assertThatThrownBy(() -> cut.post(URL, USER_AGENT, "query"))
-                        .isInstanceOfSatisfying(RestClientResponseException.class, exception -> assertThat(
-                                exception.getStatusCode().isSameCodeAs(HttpStatus.BAD_REQUEST)
-                        ).isTrue());
+                        .isInstanceOfSatisfying(RestClientResponseException.class, exception -> assertThat(exception
+                                .getStatusCode()
+                                .isSameCodeAs(HttpStatus.BAD_REQUEST)
+                        )
+                                .isTrue());
                 assertThat(warnings()).isEmpty();
                 server.verify();
         }
 
         private static OverpassExchange exchange(final RestClient.Builder builder) {
-                final RetryPolicy policy = RetryPolicy.builder()
+                final RetryPolicy policy = RetryPolicy
+                        .builder()
                         .delay(Duration.ZERO)
                         .predicate(OverpassRestClientConfiguration::isBadGateway)
                         .build();
@@ -95,7 +100,10 @@ class OverpassRestClientConfigurationTest {
         }
 
         private List<ILoggingEvent> warnings() {
-                return logAppender.list.stream().filter(event -> Level.WARN.equals(event.getLevel())).toList();
+                return logAppender.list
+                        .stream()
+                        .filter(event -> Level.WARN.equals(event.getLevel()))
+                        .toList();
         }
 
         private static Logger logger() {

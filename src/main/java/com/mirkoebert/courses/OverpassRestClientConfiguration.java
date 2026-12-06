@@ -34,45 +34,43 @@ class OverpassRestClientConfiguration {
          * Only HTTP 502 matches the predicate.
          */
         static @NonNull RetryPolicy badGatewayPolicy() {
-                return RetryPolicy.builder()
-                        .predicate(OverpassRestClientConfiguration::isBadGateway)
-                        .build();
+                return RetryPolicy.builder().predicate(OverpassRestClientConfiguration::isBadGateway).build();
         }
 
         static @NonNull OverpassExchange exchange(
-                final RestClient.@NonNull Builder restClientBuilder,
-                final @NonNull RetryPolicy retryPolicy
+                        final RestClient.@NonNull Builder restClientBuilder,
+                        @NonNull final RetryPolicy retryPolicy
         ) {
                 final RestClient restClient = restClientBuilder.build();
                 final RetryTemplate retryTemplate = new RetryTemplate(retryPolicy);
                 retryTemplate.setRetryListener(new RetryListener() {
                         @Override
                         public void beforeRetry(
-                                final RetryPolicy policy,
-                                final Retryable<?> retryable,
-                                final RetryState state
+                                        final RetryPolicy policy,
+                                        final Retryable<?> retryable,
+                                        final RetryState state
                         ) {
-                                log.warn(
-                                        "Retrying Overpass request after HTTP 502, retry {}",
-                                        state.getRetryCount()
-                                );
+                                log.warn("Retrying Overpass request after HTTP 502, retry {}", state.getRetryCount());
                         }
                 });
-                return (final String url, final String userAgent, final String data) -> retryTemplate.invoke(
-                        () -> post(restClient, url, userAgent, data)
-                );
+                return (final String url, final String userAgent, final String data) -> retryTemplate.invoke(() -> post(
+                                restClient,
+                                url,
+                                userAgent,
+                                data
+                ));
         }
 
         static boolean isBadGateway(final Throwable throwable) {
                 return throwable instanceof RestClientResponseException response
-                        && response.getStatusCode().isSameCodeAs(HttpStatus.BAD_GATEWAY);
+                                && response.getStatusCode().isSameCodeAs(HttpStatus.BAD_GATEWAY);
         }
 
         private static String post(
-                final RestClient restClient,
-                final String url,
-                final String userAgent,
-                final String data
+                        final RestClient restClient,
+                        final String url,
+                        final String userAgent,
+                        final String data
         ) {
                 final LinkedMultiValueMap<String, String> form = new LinkedMultiValueMap<>();
                 form.add("data", data);

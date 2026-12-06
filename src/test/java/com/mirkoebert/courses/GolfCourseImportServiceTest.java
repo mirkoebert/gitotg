@@ -47,11 +47,7 @@ class GolfCourseImportServiceTest {
                 logAppender = new ListAppender<>();
                 logAppender.start();
                 logger.addAppender(logAppender);
-                cut = new GolfCourseImportService(
-                                golfCourseOsService,
-                                golfCourseDetailsService,
-                                golfCourseRepository
-                );
+                cut = new GolfCourseImportService(golfCourseOsService, golfCourseDetailsService, golfCourseRepository);
         }
 
         @AfterEach

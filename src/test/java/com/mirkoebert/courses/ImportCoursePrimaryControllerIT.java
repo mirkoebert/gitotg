@@ -138,12 +138,13 @@ class ImportCoursePrimaryControllerIT {
         @SneakyThrows
         @Test
         void postImport_detailsPresent_redirectsAndStoresHole() {
-                when(golfCourseDetailsService.findDetails(TESSIN)).thenReturn(GolfCourse
-                        .builder()
-                        .name(TESSIN_NAME)
-                        .holes(List.of(Hole.builder().number(1).par(4).build()))
-                        .build()
-                );
+                when(golfCourseDetailsService.findDetails(TESSIN))
+                        .thenReturn(GolfCourse
+                                .builder()
+                                .name(TESSIN_NAME)
+                                .holes(List.of(Hole.builder().number(1).par(4).build()))
+                                .build()
+                        );
 
                 mockMvc
                         .perform(post(IMPORT_PATH).param("lang", "en").param("osmId", Long.toString(TESSIN_ID)))
@@ -152,13 +153,18 @@ class ImportCoursePrimaryControllerIT {
 
                 verify(currentUserService, atLeastOnce()).getCurrentUser();
                 verify(golfCourseDetailsService).findDetails(TESSIN);
-                assertThat(golfCourseRepository.findById(TESSIN_ID)).isPresent().get().satisfies(course -> {
-                        assertThat(course.getOsmId()).isEqualTo(TESSIN_ID);
-                        assertThat(course.getHoles()).singleElement().satisfies(hole -> {
-                                assertThat(hole.getNumber()).isEqualTo(1);
-                                assertThat(hole.getPar()).isEqualTo(4);
+                assertThat(golfCourseRepository.findById(TESSIN_ID))
+                        .isPresent()
+                        .get()
+                        .satisfies(course -> {
+                                assertThat(course.getOsmId()).isEqualTo(TESSIN_ID);
+                                assertThat(course.getHoles())
+                                        .singleElement()
+                                        .satisfies(hole -> {
+                                                assertThat(hole.getNumber()).isEqualTo(1);
+                                                assertThat(hole.getPar()).isEqualTo(4);
+                                        });
                         });
-                });
         }
 
         @SneakyThrows

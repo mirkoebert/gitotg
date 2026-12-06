@@ -21,6 +21,7 @@ import static org.mockito.Mockito.*;
                 GMetricRepository.class,
                 GolfCourseCatalog.class
 })
+@MockitoBean(types = GolfCourseRepository.class)
 class CourseServiceTest {
         @Autowired
         private CourseService cut;
