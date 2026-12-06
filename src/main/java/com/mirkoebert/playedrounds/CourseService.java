@@ -17,7 +17,7 @@ import java.util.Optional;
 @Slf4j
 @RequiredArgsConstructor
 public class CourseService {
-        private final GolfCourseLookup golfCourseLookup;
+        private final GolfCourseCatalog catalog;
         private final PlayedRoundRepository playedRoundRepository;
         private final BogeyPlusCountFunction bogeyPlusCountFunction;
         private final DoubleBogeyPlusCountFunction doubleBogeyPlusCountFunction;
@@ -43,7 +43,7 @@ public class CourseService {
                         Integer lostBalls
         ) {
                 log.info("submitRound");
-                val course = golfCourseLookup.findByName(courseName);
+                val course = catalog.findByName(courseName);
                 if (course.isEmpty() || course.get().getHoles().size() != holeStrokes.size()) {
                         log.warn("Round submission mismatch: course {}, holes {}", courseName, holeStrokes.size());
                         return false;
