@@ -1,6 +1,28 @@
 # GITOTG
 Webapp to improve your Golf by tracking and supporting your Short Game. The app focus on training on the pitching green.
 
+## Features
+### Login
+With a Google or Github.
+The app itself stores only the userId nothing else, no tracking, no adds.
+
+### Cockpit
+Overview of the players current abilities.
+
+<img src="screenshots/Screenshot_20261207_164007.png" width="200">
+
+### Metrics
+A lot of golf metrics to analyze the players game.
+<img src="screenshots/Screenshot_20261207_164113.png" width="200">
+
+### Timeline
+Shows all events in chronological order. Here you can also delete specific events.
+<img src="screenshots/Screenshot_20261207_164304.png" width="200">
+
+### Handicap
+Visualize your handicap journey. The player can add new handicap entries here and the player can upload a csv file with handicap data.
+<img src="screenshots/Screenshot_20261207_164344.png" width="200">
+
 ## Building
 ![Made with AI Logo](src/main/resources/static/images/made-with-ai.jpg)
 **Recommended:** Use [Apache Maven Daemon (mvnd)](https://github.com/apache/maven-mvnd) for much faster builds (especially incremental ones).
