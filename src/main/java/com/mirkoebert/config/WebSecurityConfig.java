@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 
 @Configuration
 @RequiredArgsConstructor
@@ -14,6 +15,14 @@ public class WebSecurityConfig {
         @Bean
         public SecurityFilterChain securityFilterChain(HttpSecurity http) {
                 http
+                        .headers(h -> h
+                                .contentSecurityPolicy(c -> c.
+                                        policyDirectives("default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"))
+                                .referrerPolicy(r -> r
+                                        .policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                                .permissionsPolicyHeader(p -> p
+                                        .policy("geolocation=(), camera=(), microphone=()"))
+                        )
                         .authorizeHttpRequests(authorize -> authorize
                                 .requestMatchers("/", "/login**", "/error", "/about")
                                 .permitAll()
