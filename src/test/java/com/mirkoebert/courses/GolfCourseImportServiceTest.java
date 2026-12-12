@@ -21,6 +21,8 @@ import org.slf4j.LoggerFactory;
 import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyIterable;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -156,6 +158,55 @@ class GolfCourseImportServiceTest {
                 assertThat(logAppender.list).isNotEmpty();
         }
 
+        @Test
+        void removeCoursesWithoutHoles_deletesOnlyCoursesWithoutHoles() {
+                final GolfCourse empty = storedCourse();
+                final GolfCourse withHole = courseWithHole();
+                withHole.setOsmId(AVAILABLE.id());
+                when(golfCourseRepository.findAll()).thenReturn(List.of(empty, withHole));
+
+                cut.removeCoursesWithoutHoles();
+
+                final ArgumentCaptor<Iterable<GolfCourse>> deleted = iterableCaptor();
+                verify(golfCourseRepository).deleteAll(deleted.capture());
+                assertThat(deleted.getValue()).containsExactly(empty);
+        }
+
+        @Test
+        void removeCoursesWithoutHoles_nullHoles_deletesCourse() {
+                final GolfCourse course = storedCourse();
+                course.setHoles(null);
+                when(golfCourseRepository.findAll()).thenReturn(List.of(course));
+
+                cut.removeCoursesWithoutHoles();
+
+                final ArgumentCaptor<Iterable<GolfCourse>> deleted = iterableCaptor();
+                verify(golfCourseRepository).deleteAll(deleted.capture());
+                assertThat(deleted.getValue()).containsExactly(course);
+        }
+
+        @Test
+        void removeCoursesWithoutHoles_storedMissing_deletesNothing() {
+                when(golfCourseRepository.findAll()).thenReturn(null);
+
+                cut.removeCoursesWithoutHoles();
+
+                verify(golfCourseRepository, never()).deleteAll(anyIterable());
+                assertThat(logAppender.list).isNotEmpty();
+        }
+
+        @Test
+        void removeCoursesWithoutHoles_deleteThrows_doesNotThrow() {
+                when(golfCourseRepository.findAll()).thenReturn(List.of(storedCourse()));
+                doThrow(new RuntimeException("delete failed"))
+                        .when(golfCourseRepository)
+                        .deleteAll(anyIterable());
+
+                cut.removeCoursesWithoutHoles();
+
+                assertThat(logAppender.list).isNotEmpty();
+        }
+
         private static GolfCourse courseWithHole() {
                 return GolfCourse
                         .builder()
@@ -166,6 +217,11 @@ class GolfCourseImportServiceTest {
 
         private static GolfCourse storedCourse() {
                 return GolfCourse.builder().osmId(STORED.id()).name("already stored").holes(List.of()).build();
+        }
+
+        @SuppressWarnings("unchecked")
+        private static ArgumentCaptor<Iterable<GolfCourse>> iterableCaptor() {
+                return ArgumentCaptor.forClass(Iterable.class);
         }
 
         private static Logger importLogger() {
