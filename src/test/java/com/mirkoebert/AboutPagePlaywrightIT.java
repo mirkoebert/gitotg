@@ -46,9 +46,9 @@ class AboutPagePlaywrightIT {
                 assertThat(page.locator("a[href='https://github.com/mirkoebert/gitotg']")).isVisible();
                 assertThat(page.getByText("Author: Mirko Ebert")).isVisible();
                 assertLoginDataNotice(
-                        "Login data",
-                        "Google or GitHub sends an account id.",
-                        "They are not saved in the app database."
+                                "Login data",
+                                "Google or GitHub sends an account id.",
+                                "They are not saved in the app database."
                 );
         }
 
@@ -58,9 +58,9 @@ class AboutPagePlaywrightIT {
 
                 assertThat(page).hasTitle("Login");
                 assertLoginDataNotice(
-                        "Login data",
-                        "Google or GitHub sends an account id.",
-                        "They are not saved in the app database."
+                                "Login data",
+                                "Google or GitHub sends an account id.",
+                                "They are not saved in the app database."
                 );
         }
 
@@ -69,25 +69,22 @@ class AboutPagePlaywrightIT {
                 page.navigate("http://localhost:" + port + "/login?lang=de");
                 assertThat(page).hasTitle("Anmelden");
                 assertLoginDataNotice(
-                        "Login-Daten",
-                        "Google oder GitHub übermittelt eine Konto-ID.",
-                        "Sie werden nicht in der App-Datenbank gespeichert."
+                                "Login-Daten",
+                                "Google oder GitHub übermittelt eine Konto-ID.",
+                                "Sie werden nicht in der App-Datenbank gespeichert."
                 );
 
                 page.navigate("http://localhost:" + port + "/about?lang=de");
                 assertThat(page).hasTitle("Gitotg: Über");
                 assertLoginDataNotice(
-                        "Login-Daten",
-                        "Google oder GitHub übermittelt eine Konto-ID.",
-                        "Sie werden nicht in der App-Datenbank gespeichert."
+                                "Login-Daten",
+                                "Google oder GitHub übermittelt eine Konto-ID.",
+                                "Sie werden nicht in der App-Datenbank gespeichert."
                 );
         }
 
         private void assertLoginDataNotice(final String heading, final String storedId, final String notInDatabase) {
-                assertThat(page.getByRole(
-                        AriaRole.HEADING,
-                        new Page.GetByRoleOptions().setName(heading)
-                )).isVisible();
+                assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName(heading))).isVisible();
                 assertThat(page.getByText(storedId)).isVisible();
                 assertThat(page.getByText(notInDatabase)).isVisible();
         }

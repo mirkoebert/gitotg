@@ -16,13 +16,13 @@ public class WebSecurityConfig {
         public SecurityFilterChain securityFilterChain(HttpSecurity http) {
                 http
                         .headers(h -> h
-                                .contentSecurityPolicy(c -> c.
-                                        policyDirectives("default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"))
-                                .referrerPolicy(r -> r
-                                        .policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
-                                .permissionsPolicyHeader(p -> p
-                                        .policy("geolocation=(), camera=(), microphone=()"))
-                        )
+                                .contentSecurityPolicy(c -> c.policyDirectives(
+                                                "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+                                ))
+                                .referrerPolicy(r -> r.policy(
+                                                ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN
+                                ))
+                                .permissionsPolicyHeader(p -> p.policy("geolocation=(), camera=(), microphone=()")))
                         .authorizeHttpRequests(authorize -> authorize
                                 .requestMatchers("/", "/login**", "/error", "/about")
                                 .permitAll()
