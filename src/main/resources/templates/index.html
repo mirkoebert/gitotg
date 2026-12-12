@@ -6,7 +6,7 @@
     <meta content="Golf, Handicap, Short Game" name="keywords">
     <meta content="Mirko Ebert" name="author">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@latest/dist/css/bootstrap.min.css" rel="stylesheet">
     <th:block th:insert="~{fragments/head :: favicons}"></th:block>
     <style>
         .feature-card-img {
@@ -25,11 +25,11 @@
 <div class="row g-3">
     <div class="col-12 col-md-6 col-lg-4">
         <div class="card h-100">
-            <img alt="Golf wedge" class="card-img-top feature-card-img" src="/images/wedge.jpg"
+            <img alt="Golf wedge" class="card-img-top feature-card-img" src="/images/lob_over_bunker_top_view.png"
                  th:alt="#{features.sgi.alt}">
             <div class="card-body">
                 <h2 class="h5 card-title" th:text="#{features.sgi.title}">Short Game Index</h2>
-                <p class="card-text" th:text="#{features.sgi.text}">Measure wedge, chip, and bunker tests as a short-game handicap.</p>
+                <p class="card-text" th:text="#{features.sgi.text}">Train wedge, chip, and bunker shots and calculate the short-game handicap.</p>
                 <a class="btn btn-outline-primary btn-sm" th:href="@{/short-game-index}"
                    th:text="#{features.sgi.cta}">Open Short Game</a>
             </div>
@@ -61,11 +61,11 @@
     </div>
     <div class="col-12 col-md-6 col-lg-4">
         <div class="card h-100">
-            <img alt="Golf ball" class="card-img-top feature-card-img" src="/images/golfball-favicon-source.jpg"
+            <img alt="Golf ball" class="card-img-top feature-card-img" src="/images/metrics.png"
                  th:alt="#{features.metrics.alt}">
             <div class="card-body">
                 <h2 class="h5 card-title" th:text="#{features.metrics.title}">Metrics</h2>
-                <p class="card-text" th:text="#{features.metrics.text}">Count lost balls, bogeys, and double bogeys over time.</p>
+                <p class="card-text" th:text="#{features.metrics.text}">Count lost balls, bogeys, and double bogeys, eclectic, intensity and consistency over time.</p>
                 <a class="btn btn-outline-primary btn-sm" th:href="@{/gmetric}"
                    th:text="#{features.metrics.cta}">Open Metrics</a>
             </div>
@@ -98,7 +98,6 @@
 </div>
 
 <script crossorigin="anonymous"
-        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" defer></script>
+        src="https://cdn.jsdelivr.net/npm/bootstrap@latest/dist/js/bootstrap.bundle.min.js" defer></script>
 </body>
 </html>
