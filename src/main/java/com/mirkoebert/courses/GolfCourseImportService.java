@@ -99,7 +99,9 @@ class GolfCourseImportService {
                         return false;
                 }
                 details.setOsmId(osmId);
-                copyHoles(details);
+                if (!copyHoles(details)) {
+                        return false;
+                }
                 try {
                         golfCourseRepository.save(details);
                         return true;
@@ -109,14 +111,14 @@ class GolfCourseImportService {
                 }
         }
 
-        private static void copyHoles(@NonNull final GolfCourse course) {
+        private static boolean copyHoles(@NonNull final GolfCourse course) {
                 final List<Hole> holes = course.getHoles();
-                if (holes == null) {
+                if (holes == null || holes.isEmpty()) {
                         log.error("Golf course {} has no holes", course.getOsmId());
-                        course.setHoles(new ArrayList<>());
-                        return;
+                        return false;
                 }
                 course.setHoles(new ArrayList<>(holes));
+                return true;
         }
 
         private static boolean present(@Nullable final GolfCourse course) {

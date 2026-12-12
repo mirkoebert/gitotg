@@ -2,6 +2,7 @@ package com.mirkoebert.courses;
 
 import com.mirkoebert.playedrounds.GolfCourse;
 import com.mirkoebert.playedrounds.GolfCourseRepository;
+import com.mirkoebert.playedrounds.Hole;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
@@ -106,7 +107,7 @@ class GolfCourseImportServiceTest {
         @Test
         void importCourse_detailsPresent_savesWithOsmId() {
                 when(golfCourseOsService.findAll()).thenReturn(List.of(STORED, AVAILABLE));
-                final GolfCourse course = GolfCourse.builder().name(AVAILABLE.name()).holes(List.of()).build();
+                final GolfCourse course = courseWithHole();
                 when(golfCourseDetailsService.findDetails(AVAILABLE)).thenReturn(course);
                 when(golfCourseRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -119,15 +120,48 @@ class GolfCourseImportServiceTest {
         }
 
         @Test
-        void importCourse_saveThrows_returnsFalse() {
+        void importCourse_emptyHoles_returnsFalse() {
                 when(golfCourseOsService.findAll()).thenReturn(List.of(STORED, AVAILABLE));
                 final GolfCourse course = GolfCourse.builder().name(AVAILABLE.name()).holes(List.of()).build();
+                when(golfCourseDetailsService.findDetails(AVAILABLE)).thenReturn(course);
+
+                assertThat(cut.importCourse(AVAILABLE.id())).isFalse();
+
+                verify(golfCourseRepository, never()).save(any());
+                assertThat(logAppender.list).isNotEmpty();
+        }
+
+        @Test
+        void importCourse_nullHoles_returnsFalse() {
+                when(golfCourseOsService.findAll()).thenReturn(List.of(STORED, AVAILABLE));
+                final GolfCourse course = courseWithHole();
+                course.setHoles(null);
+                when(golfCourseDetailsService.findDetails(AVAILABLE)).thenReturn(course);
+
+                assertThat(cut.importCourse(AVAILABLE.id())).isFalse();
+
+                verify(golfCourseRepository, never()).save(any());
+                assertThat(logAppender.list).isNotEmpty();
+        }
+
+        @Test
+        void importCourse_saveThrows_returnsFalse() {
+                when(golfCourseOsService.findAll()).thenReturn(List.of(STORED, AVAILABLE));
+                final GolfCourse course = courseWithHole();
                 when(golfCourseDetailsService.findDetails(AVAILABLE)).thenReturn(course);
                 when(golfCourseRepository.save(any())).thenThrow(new RuntimeException("save failed"));
 
                 assertThat(cut.importCourse(AVAILABLE.id())).isFalse();
 
                 assertThat(logAppender.list).isNotEmpty();
+        }
+
+        private static GolfCourse courseWithHole() {
+                return GolfCourse
+                        .builder()
+                        .name(AVAILABLE.name())
+                        .holes(List.of(Hole.builder().number(1).par(4).build()))
+                        .build();
         }
 
         private static GolfCourse storedCourse() {
