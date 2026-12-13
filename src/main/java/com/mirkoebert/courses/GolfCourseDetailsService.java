@@ -43,6 +43,7 @@ class GolfCourseDetailsService {
                         log.error("Overpass response for relation {} is empty", course.id());
                         return null;
                 }
+                log.info("loadDetails: {}", body);
                 final JsonNode root;
                 try {
                         root = JsonMapper.builder().build().readTree(body);

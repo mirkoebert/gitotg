@@ -75,6 +75,7 @@ class GolfCourseImportService {
                 if (withoutHoles.isEmpty()) {
                         return 0;
                 }
+                log.info("deleteCoursesWithoutHoles: {}", withoutHoles);
                 golfCourseRepository.deleteAll(withoutHoles);
                 return withoutHoles.size();
         }
