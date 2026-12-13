@@ -80,11 +80,17 @@ class GolfCourseOsService {
                         log.error("Golf course {} has no name", course.id());
                         return false;
                 }
-                if (name.toLowerCase(Locale.ROOT).contains("range") || name.toLowerCase(Locale.ROOT).contains("indoor") || name.toLowerCase(Locale.ROOT).contains("minigolf")
-                        || name.toLowerCase(Locale.ROOT).contains("swin")
-                        || name.toLowerCase(Locale.ROOT).contains("disc")
-                        || name.toLowerCase(Locale.ROOT).contains("fußball")) {
-                        log.debug("Skipping golf course {} because its name {} contains critical word", course.id(), name);
+                if (name.toLowerCase(Locale.ROOT).contains("range")
+                                || name.toLowerCase(Locale.ROOT).contains("indoor")
+                                || name.toLowerCase(Locale.ROOT).contains("minigolf")
+                                || name.toLowerCase(Locale.ROOT).contains("swin")
+                                || name.toLowerCase(Locale.ROOT).contains("disc")
+                                || name.toLowerCase(Locale.ROOT).contains("fußball")) {
+                        log.debug(
+                                        "Skipping golf course {} because its name {} contains critical word",
+                                        course.id(),
+                                        name
+                        );
                         return false;
                 }
                 return true;

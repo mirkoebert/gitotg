@@ -198,9 +198,7 @@ class GolfCourseImportServiceTest {
         @Test
         void removeCoursesWithoutHoles_deleteThrows_doesNotThrow() {
                 when(golfCourseRepository.findAll()).thenReturn(List.of(storedCourse()));
-                doThrow(new RuntimeException("delete failed"))
-                        .when(golfCourseRepository)
-                        .deleteAll(anyIterable());
+                doThrow(new RuntimeException("delete failed")).when(golfCourseRepository).deleteAll(anyIterable());
 
                 cut.removeCoursesWithoutHoles();
 
