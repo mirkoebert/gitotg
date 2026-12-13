@@ -3,6 +3,7 @@ package com.mirkoebert.courses;
 import com.mirkoebert.playedrounds.GolfCourse;
 import com.mirkoebert.playedrounds.GolfCourseRepository;
 import com.mirkoebert.playedrounds.Hole;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
@@ -45,6 +46,38 @@ class GolfCourseImportService {
                 } finally {
                         log.info("Finished importing golf course {} imported={}", osmId, imported);
                 }
+        }
+
+        @PostConstruct
+        void removeCoursesWithoutHoles() {
+                log.info("Removing stored golf courses without holes");
+                int removed = 0;
+                try {
+                        removed = deleteCoursesWithoutHoles();
+                } catch (final RuntimeException exception) {
+                        log.error("Stored golf courses without holes could not be removed", exception);
+                } finally {
+                        log.info("Removed {} stored golf courses without holes", removed);
+                }
+        }
+
+        private int deleteCoursesWithoutHoles() {
+                final List<GolfCourse> stored = golfCourseRepository.findAll();
+                if (stored == null) {
+                        log.error("Stored golf courses are missing");
+                        return 0;
+                }
+                final List<GolfCourse> withoutHoles = stored
+                        .stream()
+                        .filter(GolfCourseImportService::present)
+                        .filter(GolfCourseImportService::missingHoles)
+                        .toList();
+                if (withoutHoles.isEmpty()) {
+                        return 0;
+                }
+                log.info("deleteCoursesWithoutHoles: {}", withoutHoles);
+                golfCourseRepository.deleteAll(withoutHoles);
+                return withoutHoles.size();
         }
 
         private @NonNull List<GolfCourseOs> loadImportable() {
@@ -99,7 +132,9 @@ class GolfCourseImportService {
                         return false;
                 }
                 details.setOsmId(osmId);
-                copyHoles(details);
+                if (!copyHoles(details)) {
+                        return false;
+                }
                 try {
                         golfCourseRepository.save(details);
                         return true;
@@ -109,14 +144,19 @@ class GolfCourseImportService {
                 }
         }
 
-        private static void copyHoles(@NonNull final GolfCourse course) {
-                final List<Hole> holes = course.getHoles();
-                if (holes == null) {
+        private static boolean copyHoles(@NonNull final GolfCourse course) {
+                if (missingHoles(course)) {
                         log.error("Golf course {} has no holes", course.getOsmId());
-                        course.setHoles(new ArrayList<>());
-                        return;
+                        return false;
                 }
+                final List<Hole> holes = course.getHoles();
                 course.setHoles(new ArrayList<>(holes));
+                return true;
+        }
+
+        private static boolean missingHoles(@NonNull final GolfCourse course) {
+                final List<Hole> holes = course.getHoles();
+                return holes == null || holes.isEmpty();
         }
 
         private static boolean present(@Nullable final GolfCourse course) {
