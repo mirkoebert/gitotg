@@ -1,38 +1,54 @@
 # GITOTG
-Webapp to improve your Golf by tracking and supporting your Short Game. The app focus on training on the pitching green.
+Tired of using Excel sheets to analyze your Golf game, GIOTG is the solution plus it supports short game training.
 
 ## Features
+### Import and Export
+The app gives your all your data.
+- Export all your data as CSV
+- Import as CSV
+  - Played Rounds
+  - Handicap
+  - Short Game Index
+
 ### Login
-With a Google or Github.
-The app itself stores only the userId nothing else, no tracking, no adds.
+- With a Google or Github.
+- The app itself stores only the userId nothing else, no tracking, no adds.
 
 ### Cockpit
-Overview of the players current abilities and you can export all your data as csv files.
+- Overview of the players current abilities
+- Export all your data as csv files.
 
-<img src="screenshots/Screenshot_20261207_164007.png" width="200">
+<img src="screenshots/Screenshot_20261207_164007.png" width="210">
 
 ### Metrics
-A lot of golf metrics to analyze the players game.
+A lot of golf metrics to analyze the players game:
+- Handicap
+- Eclectic
+- Lost Balls
+- Double Bogey Plus
+- Bogey Plus
+- Played Games
+- Consistency
 
-<img src="screenshots/Screenshot_20261207_164113.png" width="200">
+<img src="screenshots/Screenshot_20261207_164113.png" width="210">
 
 ### Timeline
 Shows all events in chronological order. Here you can also delete specific events.
 
-<img src="screenshots/Screenshot_20261207_164304.png" width="200">
+<img src="screenshots/Screenshot_20261207_164304.png" width="210">
 
 ### Handicap
 Visualize your handicap journey. The player can add new handicap entries here and the player can upload a csv file with handicap data.
 
-<img src="screenshots/Screenshot_20261207_164344.png" width="200">
+<img src="screenshots/Screenshot_20261207_164344.png" width="210">
 
 ### Analyzer
 Analyze the data to find out the players weaknesses. So you can focus on it in your training.
 
-<img src="screenshots/Screenshot_20261207_164911.png" width="200">
+<img src="screenshots/Screenshot_20261207_164911.png" width="210">
 
 ### Short Game
-TODO
+Based on Dave Pelz short game practice you can train and track your short game excercises.
 
 
 ## Building
