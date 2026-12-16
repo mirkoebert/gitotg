@@ -12,14 +12,19 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.Month;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.random.RandomGenerator;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class SampleDataService {
         private static final String COURSE_NAME = "Fischland";
-        private static final int ROUND_DAY = 15;
-        private static final Integer LOST_BALLS = 1;
+        private static final int EARLIEST_DAY = 1;
+        private static final int LATEST_DAY = 28;
+        private static final int STROKE_OFFSET_MIN = -1;
+        private static final int STROKE_OFFSET_MAX_EXCLUSIVE = 4;
+        private static final int LOST_BALLS_MAX_EXCLUSIVE = 5;
         private static final List<Integer> PAR_STROKES = List.of(5, 4, 3, 5, 3, 4, 4, 3, 4);
         private final HcpRepository hcpRepository;
         private final PlayedRoundRepository playedRoundRepository;
@@ -46,8 +51,10 @@ public class SampleDataService {
                         }
                         final int thisYear = LocalDate.now().getYear();
                         final int lastYear = thisYear - 1;
-                        exampleRoundDates(thisYear, lastYear).forEach(date -> submitExampleRound(userId, date));
-                        exampleHandicaps(thisYear, lastYear)
+                        final RandomGenerator random = ThreadLocalRandom.current();
+                        exampleRoundDates(thisYear, lastYear, random)
+                                .forEach(date -> submitExampleRound(userId, date, random));
+                        exampleHandicaps(thisYear, lastYear, random)
                                 .forEach(entry -> saveHandicap(userId, entry.date(), entry.hcp()));
                 } finally {
                         log.info("createExampleData end userId={}", userId);
@@ -64,28 +71,50 @@ public class SampleDataService {
                 return noHandicap && noRounds;
         }
 
-        private static List<LocalDate> exampleRoundDates(final int thisYear, final int lastYear) {
+        private static List<LocalDate> exampleRoundDates(
+                        final int thisYear,
+                        final int lastYear,
+                        final RandomGenerator random
+        ) {
                 return List.of(
-                                LocalDate.of(thisYear, Month.FEBRUARY, ROUND_DAY),
-                                LocalDate.of(thisYear, Month.JUNE, ROUND_DAY),
-                                LocalDate.of(thisYear, Month.OCTOBER, ROUND_DAY),
-                                LocalDate.of(lastYear, Month.MARCH, ROUND_DAY),
-                                LocalDate.of(lastYear, Month.JULY, ROUND_DAY),
-                                LocalDate.of(lastYear, Month.NOVEMBER, ROUND_DAY)
+                                LocalDate.of(thisYear, Month.FEBRUARY, randomDay(random)),
+                                LocalDate.of(thisYear, Month.JUNE, randomDay(random)),
+                                LocalDate.of(thisYear, Month.OCTOBER, randomDay(random)),
+                                LocalDate.of(lastYear, Month.MARCH, randomDay(random)),
+                                LocalDate.of(lastYear, Month.JULY, randomDay(random)),
+                                LocalDate.of(lastYear, Month.NOVEMBER, randomDay(random))
                 );
         }
 
-        private static List<ExampleHandicap> exampleHandicaps(final int thisYear, final int lastYear) {
+        private static List<ExampleHandicap> exampleHandicaps(
+                        final int thisYear,
+                        final int lastYear,
+                        final RandomGenerator random
+        ) {
                 return List.of(
-                                new ExampleHandicap(LocalDate.of(lastYear, Month.MARCH, ROUND_DAY), 36d),
-                                new ExampleHandicap(LocalDate.of(lastYear, Month.SEPTEMBER, ROUND_DAY), 34d),
-                                new ExampleHandicap(LocalDate.of(thisYear, Month.MARCH, ROUND_DAY), 33.2d),
-                                new ExampleHandicap(LocalDate.of(thisYear, Month.SEPTEMBER, ROUND_DAY), 32.1d)
+                                new ExampleHandicap(LocalDate.of(lastYear, Month.MARCH, randomDay(random)), 36d),
+                                new ExampleHandicap(LocalDate.of(lastYear, Month.SEPTEMBER, randomDay(random)), 34d),
+                                new ExampleHandicap(LocalDate.of(thisYear, Month.MARCH, randomDay(random)), 33.2d),
+                                new ExampleHandicap(LocalDate.of(thisYear, Month.SEPTEMBER, randomDay(random)), 32.1d)
                 );
         }
 
-        private void submitExampleRound(final String userId, final LocalDate date) {
-                final boolean saved = courseService.submitRound(userId, COURSE_NAME, date, PAR_STROKES, LOST_BALLS);
+        private static int randomDay(final RandomGenerator random) {
+                return random.nextInt(EARLIEST_DAY, LATEST_DAY + 1);
+        }
+
+        private static List<Integer> randomStrokes(final RandomGenerator random) {
+                return PAR_STROKES
+                        .stream()
+                        .map(par -> Math.max(1, par + random.nextInt(STROKE_OFFSET_MIN, STROKE_OFFSET_MAX_EXCLUSIVE)))
+                        .toList();
+        }
+
+        private void submitExampleRound(final String userId, final LocalDate date, final RandomGenerator random) {
+                final List<Integer> strokes = randomStrokes(random);
+                final int lostBalls = random.nextInt(LOST_BALLS_MAX_EXCLUSIVE);
+                log.info("Example round for user {} on {} strokes {} lost balls {}", userId, date, strokes, lostBalls);
+                final boolean saved = courseService.submitRound(userId, COURSE_NAME, date, strokes, lostBalls);
                 if (!saved) {
                         log.error("Example round was not saved for user {} on {}", userId, date);
                         throw new IllegalStateException("Example round was not saved for " + date);
