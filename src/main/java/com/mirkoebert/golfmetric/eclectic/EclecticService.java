@@ -1,7 +1,12 @@
 package com.mirkoebert.golfmetric.eclectic;
 
-import com.mirkoebert.playedrounds.*;
 import com.mirkoebert.handicap.HcpScoreDTO;
+import com.mirkoebert.playedrounds.GolfCourse;
+import com.mirkoebert.playedrounds.GolfCourseCatalog;
+import com.mirkoebert.playedrounds.Hole;
+import com.mirkoebert.playedrounds.PlayedRoundEntity;
+import com.mirkoebert.playedrounds.PlayedRoundLookup;
+import com.mirkoebert.playedrounds.PlayedRoundRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
@@ -11,9 +16,11 @@ import java.time.LocalDate;
 import java.time.Year;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
-import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -22,6 +29,7 @@ public class EclecticService {
         private static final int ECLECTIC_ROUND_WINDOW = 10;
         private final GolfCourseCatalog catalog;
         private final PlayedRoundRepository playedRoundRepository;
+        private final PlayedRoundLookup playedRoundLookup;
 
         Double getEclecticHcpForYear(int year, final String userId) {
                 try {
@@ -31,16 +39,11 @@ public class EclecticService {
 
                         List<PlayedRoundEntity> allPlayedRounds =
                                         playedRoundRepository.findAllByUserIdAndCourseName(userId, courseName);
-                        List<PlayedRoundEntity> playedRoundsOfYear =
-                                        allPlayedRounds
+                        List<PlayedRoundEntity> playedRoundsOfYear = allPlayedRounds
                                 .stream()
                                 .filter(x -> x.getDate().getYear() == year)
                                 .toList();
-                        int countOfHoles = c.getHoles().size();
-                        int eclecticSum = 0;
-                        for (int i = 0; i < countOfHoles; i++) {
-                                eclecticSum = eclecticSum + getBestShotCountForHole(i, playedRoundsOfYear);
-                        }
+                        int eclecticSum = eclecticSum(c, playedRoundsOfYear);
                         log.info("eclecticSum {}", eclecticSum);
 
                         return (double) eclecticSum;
@@ -59,12 +62,7 @@ public class EclecticService {
                         List<PlayedRoundEntity> allPlayedRounds =
                                         playedRoundRepository.findAllByUserIdAndCourseName(userId, courseName);
                         List<PlayedRoundEntity> playedRoundsSelected = allPlayedRounds.stream().limit(10).toList();
-                        int countOfHoles = c.getHoles().size();
-                        int eclecticSum = 0;
-                        for (int i = 0; i < countOfHoles; i++) {
-                                eclecticSum = eclecticSum + getBestShotCountForHole(i, playedRoundsSelected);
-                        }
-
+                        int eclecticSum = eclecticSum(c, playedRoundsSelected);
                         log.info("eclecticSum {}", eclecticSum);
                         return eclecticSum;
                 } catch (Exception e) {
@@ -80,7 +78,7 @@ public class EclecticService {
         ) {
                 final Map<YearMonth, Integer> result = new HashMap<>();
                 try {
-                        final List<PlayedRoundEntity> allRounds = loadAllRoundsSorted(userId);
+                        final List<PlayedRoundEntity> allRounds = playedRoundLookup.sortedByDateDesc(userId);
                         YearMonth cursor = start;
                         while (!cursor.isAfter(end)) {
                                 Integer value = eclecticAsOf(allRounds, cursor.atEndOfMonth());
@@ -102,7 +100,7 @@ public class EclecticService {
         public @NonNull Map<Year, Integer> getEclecticByYear(final String userId, final Year start, final Year end) {
                 final Map<Year, Integer> result = new HashMap<>();
                 try {
-                        final List<PlayedRoundEntity> allRounds = loadAllRoundsSorted(userId);
+                        final List<PlayedRoundEntity> allRounds = playedRoundLookup.sortedByDateDesc(userId);
                         final int years = (int) ChronoUnit.YEARS.between(start, end) + 1;
                         Year cursor = start;
                         for (int i = 0; i < years; i++) {
@@ -116,18 +114,6 @@ public class EclecticService {
                         log.info("Can't calc yearly eclectic for {}: {}", userId, e.getMessage());
                 }
                 return result;
-        }
-
-        private @NonNull List<PlayedRoundEntity> loadAllRoundsSorted(final String userId) {
-                return playedRoundRepository
-                        .findByUserId(userId)
-                        .stream()
-                        .filter(r -> r.getDate() != null && r.getCourseName() != null)
-                        .sorted(Comparator
-                                .comparing(PlayedRoundEntity::getDate, Comparator.reverseOrder())
-                                .thenComparing(PlayedRoundEntity::getId, Comparator.reverseOrder())
-                        )
-                        .toList();
         }
 
         /**
@@ -163,17 +149,11 @@ public class EclecticService {
                         final List<PlayedRoundEntity> allRounds,
                         final LocalDate asOfInclusive
         ) {
-                final Map<String, Long> counts = allRounds
+                return playedRoundLookup.mostPlayedCourse(allRounds
                         .stream()
-                        .filter(r -> !r.getDate().isAfter(asOfInclusive))
-                        .map(PlayedRoundEntity::getCourseName)
-                        .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
-                return counts
-                        .entrySet()
-                        .stream()
-                        .max(Map.Entry.comparingByValue())
-                        .map(Map.Entry::getKey)
-                        .orElse(null);
+                        .filter(round -> !round.getDate().isAfter(asOfInclusive))
+                        .toList()
+                );
         }
 
         private int eclecticSum(final GolfCourse course, final List<PlayedRoundEntity> rounds) {
@@ -225,15 +205,7 @@ public class EclecticService {
         }
 
         public String getHomeCourseName(final String userId) {
-                List<PlayedRoundEntity> p = playedRoundRepository.findByUserId(userId);
-                Map<String, Long> x = p
-                        .stream()
-                        .map(PlayedRoundEntity::getCourseName)
-                        .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
-
-                Optional<Map.Entry<String, Long>> top = x.entrySet().stream().max(Map.Entry.comparingByValue());
-                log.info("top entry: {}", top);
-                return top.get().getKey();
+                return playedRoundLookup.homeCourseName(userId);
         }
 
         public int getCoursePar(final String courseName) {

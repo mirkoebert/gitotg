@@ -2,7 +2,7 @@ package com.mirkoebert.golfmetric.consistency;
 
 import com.mirkoebert.playedrounds.GolfCourseCatalog;
 import com.mirkoebert.playedrounds.PlayedRoundEntity;
-import com.mirkoebert.playedrounds.PlayedRoundRepository;
+import com.mirkoebert.playedrounds.PlayedRoundLookup;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
@@ -12,9 +12,9 @@ import java.time.LocalDate;
 import java.time.Year;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
-import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -22,14 +22,14 @@ import java.util.stream.Collectors;
 public class ConsistencyService {
         private static final int ROUND_WINDOW = 10;
         private final GolfCourseCatalog catalog;
-        private final PlayedRoundRepository playedRoundRepository;
+        private final PlayedRoundLookup playedRoundLookup;
         private final ConsistencyCalculator consistencyCalculator;
 
         public Double getConsistency(final String userId) {
                 try {
-                        final String courseName = currentHomeCourseName(userId);
+                        final String courseName = playedRoundLookup.homeCourseName(userId);
                         log.info("getConsistency {} {}", courseName, userId);
-                        final List<Integer> totals = loadAllRoundsSorted(userId)
+                        final List<Integer> totals = playedRoundLookup.sortedByDateDesc(userId)
                                 .stream()
                                 .filter(round -> courseName.equals(round.getCourseName()))
                                 .limit(ROUND_WINDOW)
@@ -52,7 +52,7 @@ public class ConsistencyService {
                 final Map<YearMonth, Double> result = new HashMap<>();
                 try {
                         log.info("getConsistencyByMonth {} {} {}", userId, start, end);
-                        final List<PlayedRoundEntity> allRounds = loadAllRoundsSorted(userId);
+                        final List<PlayedRoundEntity> allRounds = playedRoundLookup.sortedByDateDesc(userId);
                         YearMonth cursor = start;
                         while (!cursor.isAfter(end)) {
                                 Double value = consistencyAsOf(allRounds, cursor.atEndOfMonth());
@@ -72,7 +72,7 @@ public class ConsistencyService {
                 final Map<Year, Double> result = new HashMap<>();
                 try {
                         log.info("getConsistencyByYear {} {} {}", userId, start, end);
-                        final List<PlayedRoundEntity> allRounds = loadAllRoundsSorted(userId);
+                        final List<PlayedRoundEntity> allRounds = playedRoundLookup.sortedByDateDesc(userId);
                         final int years = (int) ChronoUnit.YEARS.between(start, end) + 1;
                         Year cursor = start;
                         Double value;
@@ -110,18 +110,12 @@ public class ConsistencyService {
                 return consistencyCalculator.apply(totals);
         }
 
-        private String homeCourseNameAsOf(final List<PlayedRoundEntity> allRoundsSortedDesc, Year year) {
-                final Map<String, Long> counts = allRoundsSortedDesc
+        private String homeCourseNameAsOf(final List<PlayedRoundEntity> allRoundsSortedDesc, final Year year) {
+                return playedRoundLookup.mostPlayedCourse(allRoundsSortedDesc
                         .stream()
-                        .filter(r -> r.getDate().getYear() == year.getValue())
-                        .map(PlayedRoundEntity::getCourseName)
-                        .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
-                return counts
-                        .entrySet()
-                        .stream()
-                        .max(Map.Entry.comparingByValue())
-                        .map(Map.Entry::getKey)
-                        .orElse(null);
+                        .filter(round -> round.getDate().getYear() == year.getValue())
+                        .toList()
+                );
         }
 
         /**
@@ -152,43 +146,14 @@ public class ConsistencyService {
                 return consistencyCalculator.apply(totals);
         }
 
-        private @NonNull List<PlayedRoundEntity> loadAllRoundsSorted(final String userId) {
-                return playedRoundRepository
-                        .findByUserId(userId)
-                        .stream()
-                        .filter(r -> r.getDate() != null && r.getCourseName() != null)
-                        .sorted(Comparator
-                                .comparing(PlayedRoundEntity::getDate, Comparator.reverseOrder())
-                                .thenComparing(PlayedRoundEntity::getId, Comparator.reverseOrder())
-                        )
-                        .toList();
-        }
-
         private @Nullable String homeCourseNameAsOf(
                         final List<PlayedRoundEntity> allRounds,
                         final LocalDate asOfInclusive
         ) {
-                final Map<String, Long> counts = allRounds
+                return playedRoundLookup.mostPlayedCourse(allRounds
                         .stream()
-                        .filter(r -> !r.getDate().isAfter(asOfInclusive))
-                        .map(PlayedRoundEntity::getCourseName)
-                        .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
-                return counts
-                        .entrySet()
-                        .stream()
-                        .max(Map.Entry.comparingByValue())
-                        .map(Map.Entry::getKey)
-                        .orElse(null);
-        }
-
-        private String currentHomeCourseName(final String userId) {
-                List<PlayedRoundEntity> rounds = playedRoundRepository.findByUserId(userId);
-                Map<String, Long> counts = rounds
-                        .stream()
-                        .map(PlayedRoundEntity::getCourseName)
-                        .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
-                Optional<Map.Entry<String, Long>> top = counts.entrySet().stream().max(Map.Entry.comparingByValue());
-                log.info("top entry: {}", top);
-                return top.get().getKey();
+                        .filter(round -> !round.getDate().isAfter(asOfInclusive))
+                        .toList()
+                );
         }
 }
