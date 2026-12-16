@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="#{welcome.title}">Gitotg: Welcome</title>
+    <meta charset="UTF-8">
+    <meta content="Mirko Ebert" name="author">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <th:block th:insert="~{fragments/head :: favicons}"></th:block>
+</head>
+<body class="container mt-3 mt-md-5">
+<div th:insert="~{fragments/navbar :: navbar}"></div>
+
+<h1 class="text-center mb-4" th:text="#{welcome.heading}">Welcome</h1>
+
+<h2 class="text-center mb-4 mt-5" th:text="#{login.data.title}">Login data</h2>
+<p th:text="#{login.data.p1}">Google or GitHub sends an account id. That id is stored with the scores, rounds, goals, and language you save in this app.</p>
+<p th:text="#{login.data.p2}">Name, email, and profile picture stay in the login session. They are not saved in the app database.</p>
+
+<p th:text="#{welcome.example.notice}">Example rounds and handicap entries are created so you can try the charts and pages.</p>
+<p th:text="#{welcome.replace.notice}">To replace this data, import a handicap CSV on the Handicap page or a played-round CSV on the Played Rounds page. Each import replaces that data for your account.</p>
+<p th:text="#{welcome.delete.notice}">To delete data, remove a round on the Played Rounds page or an entry on the Timeline.</p>
+
+<form class="mt-4" method="post" th:action="@{/first-time}">
+    <button class="btn btn-primary" th:text="#{welcome.example.action}" type="submit">Create example data</button>
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" defer></script>
+</body>
+</html>
