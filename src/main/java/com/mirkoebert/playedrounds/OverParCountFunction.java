@@ -2,10 +2,10 @@ package com.mirkoebert.playedrounds;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import lombok.val;
 import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Slf4j
@@ -16,7 +16,7 @@ class OverParCountFunction {
         private final GolfCourseCatalog catalog;
 
         int count(@NonNull final PlayedRoundDto round, final int strokesOverPar) {
-                val course = catalog.findByName(round.getCourseName());
+                final Optional<GolfCourse> course = catalog.findByName(round.getCourseName());
                 if (course.isEmpty()) {
                         log.warn(
                                         "Cannot count holes {} over par: unknown course {}",
