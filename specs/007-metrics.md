@@ -12,7 +12,7 @@ Add following metrics to page 'Metrics'
 - all these metrics are calculated with a sliding window
 - the sliding window is: 
   - time ranges 'last year' and 'last two years'
-    - last 10 played rounds
+    - last 10 played rounds before end of the month
     - each month gets a data point
   - range 'All'
     - all played round of year for time
