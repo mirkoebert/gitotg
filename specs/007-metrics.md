@@ -11,11 +11,17 @@ Add following metrics to page 'Metrics'
 ## Implementation details
 - all these metrics are calculated with a sliding window
 - the sliding window is: 
-  - last 10 played rounds for time ranges 'last year' and 'last two years'
-  - all played round of year for time range 'All'
+  - time ranges 'last year' and 'last two years'
+    - last 10 played rounds
+    - each month gets a data point
+  - range 'All'
+    - all played round of year for time
+    - each year gets a data point
 - if there are less then 10 played rounds of this user, then return null
 - these metrics type is Float
-- Extend Legend on page 'Metrics', target group 'all'
+- Extend Legend on page 'Metrics'
+  - target group 'all'
+  - no further description
 
 
 
