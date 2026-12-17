@@ -2,6 +2,7 @@ package com.mirkoebert.config;
 
 import com.mirkoebert.user.CurrentUser;
 import com.mirkoebert.user.UserPreferenceService;
+import com.mirkoebert.welcome.SampleDataService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -23,10 +24,16 @@ import java.util.Locale;
 public class LocaleOAuth2SuccessHandler extends SavedRequestAwareAuthenticationSuccessHandler {
         private final UserPreferenceService userPreferenceService;
         private final LocaleResolver localeResolver;
+        private final SampleDataService sampleDataService;
 
-        public LocaleOAuth2SuccessHandler(UserPreferenceService userPreferenceService, LocaleResolver localeResolver) {
+        public LocaleOAuth2SuccessHandler(
+                        UserPreferenceService userPreferenceService,
+                        LocaleResolver localeResolver,
+                        SampleDataService sampleDataService
+        ) {
                 this.userPreferenceService = userPreferenceService;
                 this.localeResolver = localeResolver;
+                this.sampleDataService = sampleDataService;
                 setDefaultTargetUrl("/cockpit");
                 setAlwaysUseDefaultTargetUrl(true);
         }
@@ -37,9 +44,11 @@ public class LocaleOAuth2SuccessHandler extends SavedRequestAwareAuthenticationS
                         @NonNull HttpServletResponse response,
                         Authentication authentication
         ) throws ServletException, IOException {
+                String userId = null;
                 if (authentication.getPrincipal() instanceof OAuth2User oauth2User) {
-                        CurrentUser user = CurrentUser.from(oauth2User);
+                        final CurrentUser user = CurrentUser.from(oauth2User);
                         if (user != null && user.id() != null) {
+                                userId = user.id();
                                 userPreferenceService
                                         .findLocale(user.id())
                                         .ifPresentOrElse(
@@ -62,6 +71,13 @@ public class LocaleOAuth2SuccessHandler extends SavedRequestAwareAuthenticationS
                                                         )
                                         );
                         }
+                }
+
+                if (sampleDataService.isNewUser(userId)) {
+                        log.info("New user {} goes to /first-time", userId);
+                        clearAuthenticationAttributes(request);
+                        getRedirectStrategy().sendRedirect(request, response, "/first-time");
+                        return;
                 }
 
                 super.onAuthenticationSuccess(request, response, authentication);

@@ -19,8 +19,7 @@ import java.util.Optional;
 public class CourseService {
         private final GolfCourseCatalog catalog;
         private final PlayedRoundRepository playedRoundRepository;
-        private final BogeyPlusCountFunction bogeyPlusCountFunction;
-        private final DoubleBogeyPlusCountFunction doubleBogeyPlusCountFunction;
+        private final OverParCountFunction overParCountFunction;
         private final GMetricRepository repo;
 
         public @NonNull List<PlayedRoundEntity> findRoundsForUser(@NonNull final String userId) {
@@ -61,8 +60,11 @@ public class CourseService {
                         .holeStrokes(holeStrokes)
                         .lostBalls(lostBalls)
                         .build();
-                val doubleBogeysPlus = doubleBogeyPlusCountFunction.applyAsInt(playedRoundDto);
-                val bogeysPlus = bogeyPlusCountFunction.applyAsInt(playedRoundDto);
+                val doubleBogeysPlus = overParCountFunction.count(
+                                playedRoundDto,
+                                OverParCountFunction.DOUBLE_BOGEY_OR_WORSE
+                );
+                val bogeysPlus = overParCountFunction.count(playedRoundDto, OverParCountFunction.BOGEY_OR_WORSE);
 
                 val entity = PlayedRoundEntity
                         .builder()

@@ -16,8 +16,7 @@ import static org.mockito.Mockito.*;
 @ExtendWith(SpringExtension.class)
 @Import({
                 CourseService.class,
-                DoubleBogeyPlusCountFunction.class,
-                BogeyPlusCountFunction.class,
+                OverParCountFunction.class,
                 GMetricRepository.class,
                 GolfCourseCatalog.class
 })
