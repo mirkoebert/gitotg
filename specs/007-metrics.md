@@ -2,10 +2,10 @@
 
 ### Goal
 Add following metrics to page 'Metrics'
-- 'average strokes' of home course of this user
-- 'average strokes per par 3' over all played rounds of this user
-- 'average strokes per par 4' over all played rounds of this user
-- 'average strokes per par 5' over all played rounds of this user
+- 'average strokes per round' of home course of this user
+- 'average strokes per par 3 holes' over all played rounds of this user
+- 'average strokes per par 4 holes' over all played rounds of this user
+- 'average strokes per par 5 holes' over all played rounds of this user
 
 
 ## Implementation details
