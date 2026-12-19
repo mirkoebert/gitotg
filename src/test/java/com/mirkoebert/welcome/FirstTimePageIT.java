@@ -27,23 +27,25 @@ class FirstTimePageIT {
         private static final String USER_ID = "first-time-user";
         private static final String LOGIN_DATA_TITLE_EN = "Login data";
         private static final String LOGIN_DATA_P1_EN =
-                        "Google or GitHub sends an account id. That id is stored with the scores, rounds, goals, and language you save in this app.";
+                        "Google or GitHub sends an account id. That id is stored with the "
+                        + "scores, rounds, goals, and language you save in this app.";
         private static final String LOGIN_DATA_P2_EN =
-                        "Name, email, and profile picture stay in the login session. They are not saved in the app database.";
+                        "Name, email, and profile picture stay in the login session. They "
+                        + "are not saved in the app database.";
         private static final String LOGIN_DATA_TITLE_DE = "Login-Daten";
         private static final String LOGIN_DATA_P1_DE =
-                        "Google oder GitHub übermittelt eine Konto-ID. Diese ID wird mit den Ergebnissen, Runden, Zielen und der Sprache gespeichert, die du in dieser App sicherst.";
+                        "Google oder GitHub übermittelt eine Konto-ID. Diese ID wird mit "
+                        + "den Ergebnissen, Runden, Zielen und der Sprache gespeichert, die "
+                        + "du in dieser App sicherst.";
         private static final String LOGIN_DATA_P2_DE =
-                        "Name, E-Mail und Profilbild bleiben in der Login-Sitzung. Sie werden nicht in der App-Datenbank gespeichert.";
-        private static final Pattern LOGOUT_FORM = Pattern.compile(
-                        "(?is)<form\\b[^>]*\\baction\\s*=\\s*['\"][^'\"]*/logout['\"][^>]*>.*?</form>"
-        );
-        private static final Pattern SUBMIT_BUTTON = Pattern.compile(
-                        "(?is)<button\\b(?![^>]*\\btype\\s*=\\s*['\"]button['\"])[^>]*>"
-        );
-        private static final Pattern SUBMIT_INPUT = Pattern.compile(
-                        "(?is)<input\\b[^>]*\\btype\\s*=\\s*['\"]submit['\"][^>]*>"
-        );
+                        "Name, E-Mail und Profilbild bleiben in der Login-Sitzung. Sie "
+                        + "werden nicht in der App-Datenbank gespeichert.";
+        private static final Pattern LOGOUT_FORM =
+                        Pattern.compile("(?is)<form\\b[^>]*\\baction\\s*=\\s*['\"][^'\"]*/logout['\"][^>]*>.*?</form>");
+        private static final Pattern SUBMIT_BUTTON =
+                        Pattern.compile("(?is)<button\\b(?![^>]*\\btype\\s*=\\s*['\"]button['\"])[^>]*>");
+        private static final Pattern SUBMIT_INPUT =
+                        Pattern.compile("(?is)<input\\b[^>]*\\btype\\s*=\\s*['\"]submit['\"][^>]*>");
         @Autowired
         private WebApplicationContext webApplicationContext;
         @Autowired

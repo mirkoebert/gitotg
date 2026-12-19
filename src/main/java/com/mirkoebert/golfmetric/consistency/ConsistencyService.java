@@ -29,7 +29,8 @@ public class ConsistencyService {
                 try {
                         final String courseName = playedRoundLookup.homeCourseName(userId);
                         log.info("getConsistency {} {}", courseName, userId);
-                        final List<Integer> totals = playedRoundLookup.sortedByDateDesc(userId)
+                        final List<Integer> totals = playedRoundLookup
+                                .sortedByDateDesc(userId)
                                 .stream()
                                 .filter(round -> courseName.equals(round.getCourseName()))
                                 .limit(ROUND_WINDOW)

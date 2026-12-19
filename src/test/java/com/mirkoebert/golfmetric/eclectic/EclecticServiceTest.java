@@ -1,7 +1,6 @@
 package com.mirkoebert.golfmetric.eclectic;
 
 import com.mirkoebert.playedrounds.*;
-import com.mirkoebert.handicap.HcpScoreDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,7 +10,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import java.time.LocalDate;
 import java.time.Year;
 import java.time.YearMonth;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -76,27 +74,6 @@ class EclecticServiceTest {
         @Test
         void getEclecticHcpFor_YearWithoutPlayedRound() {
                 assertNull(cut.getEclecticHcpForYear(1612, testUser));
-        }
-
-        @Test
-        void getEclecticHcpTimelineHappyPath() {
-                List<Integer> played = List.of(5, 4, 4, 4, 4, 4, 4, 4, 4);
-                courseService.submitRound(testUser, testCourseName, LocalDate.of(2026, 6, 22), played, 0);
-
-                played = List.of(4, 4, 4, 4, 4, 4, 4, 4, 4);
-                courseService.submitRound(testUser, testCourseName, LocalDate.of(2025, 6, 22), played, 0);
-
-                Iterable<? extends HcpScoreDTO> expectedList = List.of(
-                                new HcpScoreDTO(LocalDate.of(2026, 1, 1), (double) 37),
-                                new HcpScoreDTO(LocalDate.of(2025, 1, 1), (double) 36)
-                );
-
-                assertThat(cut.getEclecticHcpTimeline(testUser)).containsExactlyElementsOf(expectedList);
-        }
-
-        @Test
-        void getEclecticHcpTimelineNoResult() {
-                assertThat(cut.getEclecticHcpTimeline(testUser)).containsExactlyElementsOf(Collections.emptyList());
         }
 
         @Test

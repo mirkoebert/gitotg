@@ -35,7 +35,6 @@ class GMetricMonthAggregator {
         private final PlayedRoundRepository playedRoundRepository;
         private final AverageStrokesService averageStrokesService;
 
-
         /**
          * Builds chart series for the given timeframe. {@link GMetricRange#LAST_YEAR} and
          * {@link GMetricRange#LAST_TWO_YEARS} are monthly. {@link GMetricRange#ALL} is yearly.
@@ -300,7 +299,7 @@ class GMetricMonthAggregator {
                         final List<Double> averageStrokesPar3,
                         final List<Double> averageStrokesPar4,
                         final List<Double> averageStrokesPar5,
-                        final @Nullable AverageStrokesPoint point
+                        @Nullable final AverageStrokesPoint point
         ) {
                 averageStrokes.add(point == null ? null : point.averageStrokes());
                 averageStrokesPar3.add(point == null ? null : point.averageStrokesPar3());

@@ -42,12 +42,8 @@ public class MetricsPageSteps {
         private static final List<Integer> FISCHLAND_PAR = List.of(5, 4, 3, 5, 3, 4, 4, 3, 4);
         private static final List<Integer> FISCHLAND_ONE_OVER = List.of(6, 5, 4, 6, 4, 5, 5, 4, 5);
         private static final List<Integer> TESSIN_SIXES = List.of(6, 6, 6, 6, 6, 6, 6, 6, 6);
-        private static final List<String> AVERAGE_SERIES = List.of(
-                        "averageStrokes",
-                        "averageStrokesPar3",
-                        "averageStrokesPar4",
-                        "averageStrokesPar5"
-        );
+        private static final List<String> AVERAGE_SERIES =
+                        List.of("averageStrokes", "averageStrokesPar3", "averageStrokesPar4", "averageStrokesPar5");
         private static final List<String> AVERAGE_STROKE_PHRASES = List.of(
                         "average strokes per round",
                         "average strokes per par 3 holes",
@@ -152,33 +148,15 @@ public class MetricsPageSteps {
         @Given("I have ten Fischland par rounds last June and three one-over rounds this March")
         public void iHaveTenFischlandParRoundsLastJuneAndThreeOneOverRoundsThisMarch() {
                 final int currentYear = Year.now().getValue();
-                submitRounds(
-                                AVERAGE_STROKES_USER,
-                                "Fischland",
-                                FISCHLAND_PAR,
-                                LocalDate.of(currentYear - 1, 6, 1),
-                                10
-                );
-                submitRounds(
-                                AVERAGE_STROKES_USER,
-                                "Fischland",
-                                FISCHLAND_ONE_OVER,
-                                LocalDate.of(currentYear, 3, 1),
-                                3
-                );
+                submitRounds(AVERAGE_STROKES_USER, "Fischland", FISCHLAND_PAR, LocalDate.of(currentYear - 1, 6, 1), 10);
+                submitRounds(AVERAGE_STROKES_USER, "Fischland", FISCHLAND_ONE_OVER, LocalDate.of(currentYear, 3, 1), 3);
                 assertThat(playedRoundRepository.findByUserId(AVERAGE_STROKES_USER)).hasSize(13);
         }
 
         @Given("another user has a newer Tessin sixes round in the previous month")
         public void anotherUserHasANewerTessinSixesRoundInThePreviousMonth() {
                 clearFixtureUser(OTHER_USER);
-                assertThat(courseService.submitRound(
-                                OTHER_USER,
-                                "Tessin",
-                                previousMonth().atDay(11),
-                                TESSIN_SIXES,
-                                0
-                )).isTrue();
+                assertThat(courseService.submitRound(OTHER_USER, "Tessin", previousMonth().atDay(11), TESSIN_SIXES, 0)).isTrue();
                 assertThat(playedRoundRepository.findByUserId(OTHER_USER)).hasSize(1);
         }
 
@@ -490,8 +468,7 @@ public class MetricsPageSteps {
                         final int count
         ) {
                 for (int day = 0; day < count; day++) {
-                        assertThat(courseService.submitRound(userId, course, firstDate.plusDays(day), strokes, 0))
-                                .isTrue();
+                        assertThat(courseService.submitRound(userId, course, firstDate.plusDays(day), strokes, 0)).isTrue();
                 }
         }
 
