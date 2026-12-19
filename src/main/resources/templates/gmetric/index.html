@@ -83,6 +83,26 @@
             <td th:text="#{gmetric.legend.playedRounds}">Played rounds per month or per year. It shows how often you play</td>
             <td th:text="#{gmetric.legend.group.all}">All</td>
         </tr>
+        <tr>
+            <td th:text="#{gmetric.type.averageStrokes}">average strokes per round</td>
+            <td></td>
+            <td th:text="#{gmetric.legend.group.all}">All</td>
+        </tr>
+        <tr>
+            <td th:text="#{gmetric.type.averageStrokesPar3}">average strokes per par 3 holes</td>
+            <td></td>
+            <td th:text="#{gmetric.legend.group.all}">All</td>
+        </tr>
+        <tr>
+            <td th:text="#{gmetric.type.averageStrokesPar4}">average strokes per par 4 holes</td>
+            <td></td>
+            <td th:text="#{gmetric.legend.group.all}">All</td>
+        </tr>
+        <tr>
+            <td th:text="#{gmetric.type.averageStrokesPar5}">average strokes per par 5 holes</td>
+            <td></td>
+            <td th:text="#{gmetric.legend.group.all}">All</td>
+        </tr>
         </tbody>
     </table>
 </div>
@@ -96,6 +116,10 @@
     const labelEclectic = /*[[#{gmetric.type.eclectic}]]*/ 'Eclectic';
     const labelConsistency = /*[[#{gmetric.type.consistency}]]*/ 'Consistency';
     const labelPlayedRounds = /*[[#{gmetric.type.playedRounds}]]*/ 'Played Rounds';
+    const labelAverageStrokes = /*[[#{gmetric.type.averageStrokes}]]*/ 'average strokes per round';
+    const labelAverageStrokesPar3 = /*[[#{gmetric.type.averageStrokesPar3}]]*/ 'average strokes per par 3 holes';
+    const labelAverageStrokesPar4 = /*[[#{gmetric.type.averageStrokesPar4}]]*/ 'average strokes per par 4 holes';
+    const labelAverageStrokesPar5 = /*[[#{gmetric.type.averageStrokesPar5}]]*/ 'average strokes per par 5 holes';
     const chartDataUrl = /*[[@{/api/gmetric/chart-data}]]*/ '/api/gmetric/chart-data';
 
     let metricsChart = null;
@@ -122,7 +146,11 @@
             lineDataset(labelHandicap, 'rgba(25, 135, 84, 1)', 'rgba(25, 135, 84, 0.15)'),
             lineDataset(labelEclectic, 'rgba(111, 66, 193, 1)', 'rgba(111, 66, 193, 0.15)'),
             lineDataset(labelConsistency, 'rgba(13, 202, 240, 1)', 'rgba(13, 202, 240, 0.15)'),
-            lineDataset(labelPlayedRounds, 'rgba(253, 126, 20, 1)', 'rgba(253, 126, 20, 0.15)')
+            lineDataset(labelPlayedRounds, 'rgba(253, 126, 20, 1)', 'rgba(253, 126, 20, 0.15)'),
+            lineDataset(labelAverageStrokes, 'rgba(102, 16, 242, 1)', 'rgba(102, 16, 242, 0.15)'),
+            lineDataset(labelAverageStrokesPar3, 'rgba(214, 51, 132, 1)', 'rgba(214, 51, 132, 0.15)'),
+            lineDataset(labelAverageStrokesPar4, 'rgba(32, 201, 151, 1)', 'rgba(32, 201, 151, 0.15)'),
+            lineDataset(labelAverageStrokesPar5, 'rgba(108, 117, 125, 1)', 'rgba(108, 117, 125, 0.15)')
         ];
     }
 
@@ -171,6 +199,10 @@
         chart.data.datasets[4].data = data.eclectic || [];
         chart.data.datasets[5].data = data.consistency || [];
         chart.data.datasets[6].data = data.playedRounds || [];
+        chart.data.datasets[7].data = data.averageStrokes || [];
+        chart.data.datasets[8].data = data.averageStrokesPar3 || [];
+        chart.data.datasets[9].data = data.averageStrokesPar4 || [];
+        chart.data.datasets[10].data = data.averageStrokesPar5 || [];
         chart.update();
     }
 
