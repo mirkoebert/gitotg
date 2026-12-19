@@ -8,10 +8,10 @@ import com.mirkoebert.handicap.HcpRepository;
 import com.mirkoebert.handicap.HcpScoreEntity;
 import com.mirkoebert.playedrounds.PlayedRoundEntity;
 import com.mirkoebert.playedrounds.PlayedRoundRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.Year;
@@ -24,6 +24,7 @@ import java.util.stream.Stream;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 class GMetricMonthAggregator {
         private final GMetricRepository repo;
         private final HcpRepository hcpRepository;
@@ -32,35 +33,8 @@ class GMetricMonthAggregator {
         private final DateTimeFormatter fmt = DateTimeFormatter.ofPattern("MM-yyyy");
         private final DateTimeFormatter fmtYear = DateTimeFormatter.ofPattern("yyyy");
         private final PlayedRoundRepository playedRoundRepository;
-        private final @Nullable AverageStrokesService averageStrokesService;
+        private final AverageStrokesService averageStrokesService;
 
-        @Autowired
-        public GMetricMonthAggregator(
-                        final GMetricRepository repo,
-                        final HcpRepository hcpRepository,
-                        final EclecticService eclecticService,
-                        final ConsistencyService consistencyService,
-                        final PlayedRoundRepository playedRoundRepository,
-                        final AverageStrokesService averageStrokesService
-        ) {
-                this.repo = repo;
-                this.hcpRepository = hcpRepository;
-                this.eclecticService = eclecticService;
-                this.consistencyService = consistencyService;
-                this.playedRoundRepository = playedRoundRepository;
-                this.averageStrokesService = averageStrokesService;
-        }
-
-        // Five arguments, in this order, so GMetricMonthAggregatorTest can construct the aggregator.
-        GMetricMonthAggregator(
-                        final GMetricRepository repo,
-                        final HcpRepository hcpRepository,
-                        final EclecticService eclecticService,
-                        final ConsistencyService consistencyService,
-                        final PlayedRoundRepository playedRoundRepository
-        ) {
-                this(repo, hcpRepository, eclecticService, consistencyService, playedRoundRepository, null);
-        }
 
         /**
          * Builds chart series for the given timeframe. {@link GMetricRange#LAST_YEAR} and

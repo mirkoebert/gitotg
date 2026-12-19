@@ -8,9 +8,10 @@ import com.mirkoebert.playedrounds.PlayedRoundEntity;
 import com.mirkoebert.playedrounds.PlayedRoundRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
 import java.time.LocalDate;
 import java.time.Year;
 import java.time.YearMonth;
@@ -26,31 +27,25 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(MockitoExtension.class)
+@SpringBootTest
 class GMetricMonthAggregatorTest {
         private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("MM-yyyy");
         private static final DateTimeFormatter FMT_YEAR = DateTimeFormatter.ofPattern("yyyy");
-        @Mock
+        @MockitoBean
         private GMetricRepository repo;
-        @Mock
+        @MockitoBean
         private HcpRepository hcpRepository;
-        @Mock
+        @MockitoBean
         private EclecticService eclecticService;
-        @Mock
+        @MockitoBean
         private ConsistencyService consistencyService;
-        @Mock
+        @MockitoBean
         private PlayedRoundRepository playedRoundRepository;
+        @Autowired
         private GMetricMonthAggregator cut;
 
         @BeforeEach
         void setUp() {
-                cut = new GMetricMonthAggregator(
-                                repo,
-                                hcpRepository,
-                                eclecticService,
-                                consistencyService,
-                                playedRoundRepository
-                );
                 // default: no data for any type unless a test overrides it
                 for (GMetricType type : GMetricType.values()) {
                         lenient().when(repo.findByUserIdAndType("u", type)).thenReturn(List.of());
