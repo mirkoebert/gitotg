@@ -52,10 +52,16 @@ public class SampleDataService {
                         final int thisYear = LocalDate.now().getYear();
                         final int lastYear = thisYear - 1;
                         final RandomGenerator random = ThreadLocalRandom.current();
-                        exampleRoundDates(thisYear, lastYear, random)
-                                .forEach(date -> submitExampleRound(userId, date, random));
-                        exampleHandicaps(thisYear, lastYear, random)
-                                .forEach(entry -> saveHandicap(userId, entry.date(), entry.hcp()));
+                        exampleRoundDates(thisYear, lastYear, random).forEach(date -> submitExampleRound(
+                                        userId,
+                                        date,
+                                        random
+                        ));
+                        exampleHandicaps(thisYear, lastYear, random).forEach(entry -> saveHandicap(
+                                        userId,
+                                        entry.date(),
+                                        entry.hcp()
+                        ));
                 } finally {
                         log.info("createExampleData end userId={}", userId);
                 }

@@ -1,5 +1,7 @@
 package com.mirkoebert.golfmetric;
 
+import com.mirkoebert.golfmetric.averagestrokes.AverageStrokesPoint;
+import com.mirkoebert.golfmetric.averagestrokes.AverageStrokesService;
 import com.mirkoebert.golfmetric.consistency.ConsistencyService;
 import com.mirkoebert.golfmetric.eclectic.EclecticService;
 import com.mirkoebert.handicap.HcpRepository;
@@ -9,6 +11,7 @@ import com.mirkoebert.playedrounds.PlayedRoundRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.Year;
@@ -30,6 +33,7 @@ class GMetricMonthAggregator {
         private final DateTimeFormatter fmt = DateTimeFormatter.ofPattern("MM-yyyy");
         private final DateTimeFormatter fmtYear = DateTimeFormatter.ofPattern("yyyy");
         private final PlayedRoundRepository playedRoundRepository;
+        private final AverageStrokesService averageStrokesService;
 
         /**
          * Builds chart series for the given timeframe. {@link GMetricRange#LAST_YEAR} and
@@ -62,6 +66,10 @@ class GMetricMonthAggregator {
                 if (earliest == null) {
                         log.info("No metrics found for user {}", userId);
                         return new GMetricChartDataDto(
+                                        List.of(),
+                                        List.of(),
+                                        List.of(),
+                                        List.of(),
                                         List.of(),
                                         List.of(),
                                         List.of(),
@@ -110,6 +118,8 @@ class GMetricMonthAggregator {
                 final Map<YearMonth, Double> consistencyByMonth =
                                 consistencyService.getConsistencyByMonth(userId, start, end);
                 final Map<YearMonth, Integer> roundsByMonth = playedRoundsByMonth(rounds, start, end);
+                final Map<YearMonth, AverageStrokesPoint> averageByMonth =
+                                averageStrokesByMonth(userId, rounds, start, end);
 
                 final int months = (int) ChronoUnit.MONTHS.between(start, end) + 1;
                 final List<String> labels = new ArrayList<>(months);
@@ -120,6 +130,10 @@ class GMetricMonthAggregator {
                 final List<Integer> eclectic = new ArrayList<>(months);
                 final List<Double> consistency = new ArrayList<>(months);
                 final List<Integer> playedRounds = new ArrayList<>(months);
+                final List<Double> averageStrokes = new ArrayList<>(months);
+                final List<Double> averageStrokesPar3 = new ArrayList<>(months);
+                final List<Double> averageStrokesPar4 = new ArrayList<>(months);
+                final List<Double> averageStrokesPar5 = new ArrayList<>(months);
 
                 YearMonth cursor = start;
                 for (int i = 0; i < months; i++) {
@@ -131,6 +145,13 @@ class GMetricMonthAggregator {
                         eclectic.add(eclecticByMonth.get(cursor));
                         consistency.add(oneDecimal(consistencyByMonth.get(cursor)));
                         playedRounds.add(roundsByMonth.get(cursor));
+                        addAverage(
+                                        averageStrokes,
+                                        averageStrokesPar3,
+                                        averageStrokesPar4,
+                                        averageStrokesPar5,
+                                        averageByMonth.get(cursor)
+                        );
                         cursor = cursor.plusMonths(1);
                 }
                 fillNullValuesBetweenWith0(playedRounds);
@@ -144,7 +165,11 @@ class GMetricMonthAggregator {
                                 handicap,
                                 eclectic,
                                 consistency,
-                                playedRounds
+                                playedRounds,
+                                averageStrokes,
+                                averageStrokesPar3,
+                                averageStrokesPar4,
+                                averageStrokesPar5
                 );
         }
 
@@ -174,6 +199,7 @@ class GMetricMonthAggregator {
                 final Map<Year, Integer> eclecticByYear = eclecticService.getEclecticByYear(userId, start, end);
                 final Map<Year, Double> consistencyByYear = consistencyService.getConsistencyByYear(userId, start, end);
                 final Map<Year, Integer> roundsByYear = playedRoundsByYear(rounds, start, end);
+                final Map<Year, AverageStrokesPoint> averageByYear = averageStrokesByYear(userId, rounds, start, end);
 
                 final int years = (int) ChronoUnit.YEARS.between(start, end) + 1;
                 final List<String> labels = new ArrayList<>(years);
@@ -184,6 +210,10 @@ class GMetricMonthAggregator {
                 final List<Integer> eclectic = new ArrayList<>(years);
                 final List<Double> consistency = new ArrayList<>(years);
                 final List<Integer> playedRounds = new ArrayList<>(years);
+                final List<Double> averageStrokes = new ArrayList<>(years);
+                final List<Double> averageStrokesPar3 = new ArrayList<>(years);
+                final List<Double> averageStrokesPar4 = new ArrayList<>(years);
+                final List<Double> averageStrokesPar5 = new ArrayList<>(years);
 
                 Year cursor = start;
                 for (int i = 0; i < years; i++) {
@@ -195,6 +225,13 @@ class GMetricMonthAggregator {
                         eclectic.add(eclecticByYear.get(cursor));
                         consistency.add(oneDecimal(consistencyByYear.get(cursor)));
                         playedRounds.add(roundsByYear.get(cursor));
+                        addAverage(
+                                        averageStrokes,
+                                        averageStrokesPar3,
+                                        averageStrokesPar4,
+                                        averageStrokesPar5,
+                                        averageByYear.get(cursor)
+                        );
                         cursor = cursor.plusYears(1);
                 }
 
@@ -207,7 +244,11 @@ class GMetricMonthAggregator {
                                 handicap,
                                 eclectic,
                                 consistency,
-                                playedRounds
+                                playedRounds,
+                                averageStrokes,
+                                averageStrokesPar3,
+                                averageStrokesPar4,
+                                averageStrokesPar5
                 );
 
                 log.debug("Chart for user {} years={} labels={}", userId, labels.size(), labels);
@@ -219,8 +260,51 @@ class GMetricMonthAggregator {
                                 handicap,
                                 eclectic,
                                 consistency,
-                                playedRounds
+                                playedRounds,
+                                averageStrokes,
+                                averageStrokesPar3,
+                                averageStrokesPar4,
+                                averageStrokesPar5
                 );
+        }
+
+        private @NonNull Map<YearMonth, AverageStrokesPoint> averageStrokesByMonth(
+                        final String userId,
+                        final List<PlayedRoundEntity> rounds,
+                        final YearMonth start,
+                        final YearMonth end
+        ) {
+                if (averageStrokesService == null) {
+                        log.info("Average strokes service is missing for user {}", userId);
+                        return Map.of();
+                }
+                return averageStrokesService.averagesByMonth(userId, rounds, start, end);
+        }
+
+        private @NonNull Map<Year, AverageStrokesPoint> averageStrokesByYear(
+                        final String userId,
+                        final List<PlayedRoundEntity> rounds,
+                        final Year start,
+                        final Year end
+        ) {
+                if (averageStrokesService == null) {
+                        log.info("Average strokes service is missing for user {}", userId);
+                        return Map.of();
+                }
+                return averageStrokesService.averagesByYear(userId, rounds, start, end);
+        }
+
+        private static void addAverage(
+                        final List<Double> averageStrokes,
+                        final List<Double> averageStrokesPar3,
+                        final List<Double> averageStrokesPar4,
+                        final List<Double> averageStrokesPar5,
+                        @Nullable final AverageStrokesPoint point
+        ) {
+                averageStrokes.add(point == null ? null : point.averageStrokes());
+                averageStrokesPar3.add(point == null ? null : point.averageStrokesPar3());
+                averageStrokesPar4.add(point == null ? null : point.averageStrokesPar4());
+                averageStrokesPar5.add(point == null ? null : point.averageStrokesPar5());
         }
 
         private Map<YearMonth, Integer> playedRoundsByMonth(
@@ -311,14 +395,18 @@ class GMetricMonthAggregator {
         }
 
         private void trimLeadingEmptyTimeBuckets(
-                        List<String> labels,
-                        List<Double> lostBalls,
-                        List<Double> doubleBogey,
-                        List<Double> bogey,
-                        List<Double> handicap,
-                        List<Integer> eclectic,
-                        List<Double> consistency,
-                        List<Integer> playedRounds
+                        final List<String> labels,
+                        final List<Double> lostBalls,
+                        final List<Double> doubleBogey,
+                        final List<Double> bogey,
+                        final List<Double> handicap,
+                        final List<Integer> eclectic,
+                        final List<Double> consistency,
+                        final List<Integer> playedRounds,
+                        final List<Double> averageStrokes,
+                        final List<Double> averageStrokesPar3,
+                        final List<Double> averageStrokesPar4,
+                        final List<Double> averageStrokesPar5
         ) {
                 while (!labels.isEmpty()
                                 && lostBalls.getFirst() == null
@@ -327,7 +415,11 @@ class GMetricMonthAggregator {
                                 && handicap.getFirst() == null
                                 && eclectic.getFirst() == null
                                 && consistency.getFirst() == null
-                                && playedRounds.getFirst() == null) {
+                                && playedRounds.getFirst() == null
+                                && averageStrokes.getFirst() == null
+                                && averageStrokesPar3.getFirst() == null
+                                && averageStrokesPar4.getFirst() == null
+                                && averageStrokesPar5.getFirst() == null) {
                         log.debug("Remove empty time bucket: {}", labels);
                         labels.removeFirst();
                         lostBalls.removeFirst();
@@ -337,6 +429,10 @@ class GMetricMonthAggregator {
                         eclectic.removeFirst();
                         consistency.removeFirst();
                         playedRounds.removeFirst();
+                        averageStrokes.removeFirst();
+                        averageStrokesPar3.removeFirst();
+                        averageStrokesPar4.removeFirst();
+                        averageStrokesPar5.removeFirst();
                 }
         }
 }

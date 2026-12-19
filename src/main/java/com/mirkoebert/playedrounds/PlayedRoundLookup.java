@@ -31,7 +31,6 @@ public class PlayedRoundLookup {
         }
 
         // TODO refactor: simplify
-        
         /**
          * Course name with the most rows in {@code rounds}. Ties keep whichever entry the stream max
          * finds first. An empty list returns null.
@@ -58,10 +57,7 @@ public class PlayedRoundLookup {
                         .stream()
                         .map(PlayedRoundEntity::getCourseName)
                         .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
-                Optional<Map.Entry<String, Long>> top = counts
-                        .entrySet()
-                        .stream()
-                        .max(Map.Entry.comparingByValue());
+                Optional<Map.Entry<String, Long>> top = counts.entrySet().stream().max(Map.Entry.comparingByValue());
                 log.info("top entry: {}", top);
                 return top.get().getKey();
         }

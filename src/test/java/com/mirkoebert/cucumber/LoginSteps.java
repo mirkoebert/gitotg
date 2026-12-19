@@ -34,7 +34,8 @@ public class LoginSteps {
                         .userId(USER_ID)
                         .date(LocalDate.of(2026, 1, 15))
                         .hcp(32.1)
-                        .build());
+                        .build()
+                );
         }
 
         @When("the user successfully logs in")

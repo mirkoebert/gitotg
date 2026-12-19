@@ -60,10 +60,8 @@ public class CourseService {
                         .holeStrokes(holeStrokes)
                         .lostBalls(lostBalls)
                         .build();
-                val doubleBogeysPlus = overParCountFunction.count(
-                                playedRoundDto,
-                                OverParCountFunction.DOUBLE_BOGEY_OR_WORSE
-                );
+                val doubleBogeysPlus =
+                                overParCountFunction.count(playedRoundDto, OverParCountFunction.DOUBLE_BOGEY_OR_WORSE);
                 val bogeysPlus = overParCountFunction.count(playedRoundDto, OverParCountFunction.BOGEY_OR_WORSE);
 
                 val entity = PlayedRoundEntity

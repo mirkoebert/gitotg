@@ -14,12 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(SpringExtension.class)
-@Import({
-                CourseService.class,
-                OverParCountFunction.class,
-                GMetricRepository.class,
-                GolfCourseCatalog.class
-})
+@Import({CourseService.class, OverParCountFunction.class, GMetricRepository.class, GolfCourseCatalog.class})
 @MockitoBean(types = GolfCourseRepository.class)
 class CourseServiceTest {
         @Autowired

@@ -1,6 +1,5 @@
 package com.mirkoebert.golfmetric.eclectic;
 
-import com.mirkoebert.handicap.HcpScoreDTO;
 import com.mirkoebert.playedrounds.GolfCourse;
 import com.mirkoebert.playedrounds.GolfCourseCatalog;
 import com.mirkoebert.playedrounds.Hole;
@@ -16,8 +15,6 @@ import java.time.LocalDate;
 import java.time.Year;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,7 +36,8 @@ public class EclecticService {
 
                         List<PlayedRoundEntity> allPlayedRounds =
                                         playedRoundRepository.findAllByUserIdAndCourseName(userId, courseName);
-                        List<PlayedRoundEntity> playedRoundsOfYear = allPlayedRounds
+                        List<PlayedRoundEntity> playedRoundsOfYear =
+                                        allPlayedRounds
                                 .stream()
                                 .filter(x -> x.getDate().getYear() == year)
                                 .toList();
@@ -171,37 +169,6 @@ public class EclecticService {
                         .mapToInt(x -> x.getHoleStrokes().get(i))
                         .min()
                         .getAsInt();
-        }
-
-        @NonNull
-        List<HcpScoreDTO> getEclecticHcpTimeline(final String userId) {
-                try {
-                        log.info("getEclecticHcpTimeline {}", userId);
-                        List<HcpScoreDTO> eclecticHcpTimeline = new ArrayList<>();
-
-                        final String courseName = getHomeCourseName(userId);
-                        List<PlayedRoundEntity> allPlayedRounds =
-                                        playedRoundRepository.findAllByUserIdAndCourseName(userId, courseName);
-                        log.info("Found played rounds {}", allPlayedRounds.size());
-                        int[] yearsWithPlayedRounds =
-                                        allPlayedRounds
-                                .stream()
-                                .mapToInt(x -> x.getDate().getYear())
-                                .toArray();
-                        for (int yearsWithPlayedRound : yearsWithPlayedRounds) {
-                                eclecticHcpTimeline.add(
-                                                new HcpScoreDTO(
-                                                                LocalDate.of(yearsWithPlayedRound, 1, 1),
-                                                                getEclecticHcpForYear(yearsWithPlayedRound, userId)
-                                                )
-                                );
-                        }
-
-                        return eclecticHcpTimeline;
-                } catch (Exception e) {
-                        log.info("Can't calc eclectic hcp {}", e.getMessage());
-                        return Collections.emptyList();
-                }
         }
 
         public String getHomeCourseName(final String userId) {
