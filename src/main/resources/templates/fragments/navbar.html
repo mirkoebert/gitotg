@@ -43,9 +43,6 @@
                     <a class="nav-link" th:href="@{/cockpit}" th:text="#{nav.cockpit}">Cockpit</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" th:href="@{/handicap/input}" th:text="#{nav.handicap}">Handicap</a>
-                </li>
-                <li class="nav-item">
                     <a class="nav-link" th:href="@{/gmetric}" th:text="#{nav.gmetric}">Metrics</a>
                 </li>
                 <li class="nav-item dropdown">
@@ -55,6 +52,9 @@
                         Results
                     </a>
                     <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" th:href="@{/handicap/input}" th:text="#{nav.handicap}">Handicap</a>
+                        </li>
                         <li>
                             <a class="dropdown-item" th:href="@{/golfcourse}" th:text="#{nav.golfcourse.addRound}">Add Round</a>
                         </li>

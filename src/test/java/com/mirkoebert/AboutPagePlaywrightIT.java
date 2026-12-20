@@ -49,6 +49,7 @@ class AboutPagePlaywrightIT {
                                 "a.dropdown-toggle",
                                 new Page.LocatorOptions().setHasText("Results")
                 )).isVisible();
+                assertHandicapIsUnderResults("Results");
                 assertDeeperExportMenu();
                 assertLoginDataNotice(
                                 "Login data",
@@ -85,12 +86,19 @@ class AboutPagePlaywrightIT {
                                 "a.dropdown-toggle",
                                 new Page.LocatorOptions().setHasText("Ergebnisse")
                 )).isVisible();
+                assertHandicapIsUnderResults("Ergebnisse");
                 assertDeeperExportMenu();
                 assertLoginDataNotice(
                                 "Login-Daten",
                                 "Google oder GitHub übermittelt eine Konto-ID.",
                                 "Sie werden nicht in der App-Datenbank gespeichert."
                 );
+        }
+
+        private void assertHandicapIsUnderResults(final String menuLabel) {
+                page.locator("a.dropdown-toggle", new Page.LocatorOptions().setHasText(menuLabel)).click();
+                assertThat(page.locator("ul.dropdown-menu a[href='/handicap/input']")).isVisible();
+                assertThat(page.locator("a.nav-link[href='/handicap/input']")).hasCount(0);
         }
 
         private void assertDeeperExportMenu() {
