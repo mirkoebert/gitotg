@@ -43,9 +43,6 @@
                     <a class="nav-link" th:href="@{/cockpit}" th:text="#{nav.cockpit}">Cockpit</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" th:href="@{/timeline}" th:text="#{nav.timeline}">Timeline</a>
-                </li>
-                <li class="nav-item">
                     <a class="nav-link" th:href="@{/handicap/input}" th:text="#{nav.handicap}">Handicap</a>
                 </li>
                 <li class="nav-item">
@@ -101,6 +98,9 @@
                         Deeper
                     </a>
                     <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" th:href="@{/timeline}" th:text="#{nav.timeline}">Timeline</a>
+                        </li>
                         <li>
                             <a class="dropdown-item" th:href="@{/api/export/all}" th:text="#{nav.deeper.export}">Export</a>
                         </li>

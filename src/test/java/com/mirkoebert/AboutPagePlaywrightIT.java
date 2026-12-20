@@ -87,6 +87,8 @@ class AboutPagePlaywrightIT {
 
         private void assertDeeperExportMenu() {
                 page.locator("a.dropdown-toggle", new Page.LocatorOptions().setHasText("Deeper")).click();
+                assertThat(page.locator("ul.dropdown-menu a[href='/timeline']")).isVisible();
+                assertThat(page.locator("a.nav-link[href='/timeline']")).hasCount(0);
                 assertThat(page.locator("ul.dropdown-menu a[href='/api/export/all']")).hasText("Export");
         }
 
