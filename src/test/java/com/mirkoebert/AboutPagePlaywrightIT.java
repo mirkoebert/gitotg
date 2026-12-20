@@ -45,6 +45,7 @@ class AboutPagePlaywrightIT {
                 assertThat(page.locator("h1")).hasText("About Gitotg");
                 assertThat(page.locator("a[href='https://github.com/mirkoebert/gitotg']")).isVisible();
                 assertThat(page.getByText("Author: Mirko Ebert")).isVisible();
+                assertDeeperExportMenu();
                 assertLoginDataNotice(
                                 "Login data",
                                 "Google or GitHub sends an account id.",
@@ -76,11 +77,17 @@ class AboutPagePlaywrightIT {
 
                 page.navigate("http://localhost:" + port + "/about?lang=de");
                 assertThat(page).hasTitle("Gitotg: Über");
+                assertDeeperExportMenu();
                 assertLoginDataNotice(
                                 "Login-Daten",
                                 "Google oder GitHub übermittelt eine Konto-ID.",
                                 "Sie werden nicht in der App-Datenbank gespeichert."
                 );
+        }
+
+        private void assertDeeperExportMenu() {
+                page.locator("a.dropdown-toggle", new Page.LocatorOptions().setHasText("Deeper")).click();
+                assertThat(page.locator("ul.dropdown-menu a[href='/api/export/all']")).hasText("Export");
         }
 
         private void assertLoginDataNotice(final String heading, final String storedId, final String notInDatabase) {

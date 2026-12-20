@@ -94,6 +94,18 @@
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/short-game-index}" th:text="#{nav.sgi}">Short Game Index</a>
                 </li>
+                <li class="nav-item dropdown">
+                    <a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#"
+                       role="button"
+                       th:text="#{nav.deeper}">
+                        Deeper
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" th:href="@{/api/export/all}" th:text="#{nav.deeper.export}">Export</a>
+                        </li>
+                    </ul>
+                </li>
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/about}" th:text="#{nav.about}">About</a>
                 </li>
