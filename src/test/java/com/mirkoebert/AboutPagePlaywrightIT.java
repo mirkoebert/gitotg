@@ -49,11 +49,13 @@ class AboutPagePlaywrightIT {
                                 "a.dropdown-toggle",
                                 new Page.LocatorOptions().setHasText("Results")
                 )).isVisible();
+                assertShortGameIndexIsUnderTraining();
                 assertHandicapIsUnderResults("Results");
                 assertDeeperExportMenu("Goal");
                 page.setViewportSize(390, 844);
                 page.navigate("http://localhost:" + port + "/about");
                 page.locator("button.navbar-toggler").click();
+                assertShortGameIndexIsUnderTraining();
                 assertDeeperExportMenu("Goal");
                 assertLoginDataNotice(
                                 "Login data",
@@ -90,6 +92,7 @@ class AboutPagePlaywrightIT {
                                 "a.dropdown-toggle",
                                 new Page.LocatorOptions().setHasText("Ergebnisse")
                 )).isVisible();
+                assertShortGameIndexIsUnderTraining();
                 assertHandicapIsUnderResults("Ergebnisse");
                 assertDeeperExportMenu("Ziel");
                 assertLoginDataNotice(
@@ -97,6 +100,15 @@ class AboutPagePlaywrightIT {
                                 "Google oder GitHub übermittelt eine Konto-ID.",
                                 "Sie werden nicht in der App-Datenbank gespeichert."
                 );
+        }
+
+        private void assertShortGameIndexIsUnderTraining() {
+                page.locator(
+                                "a.nav-link.dropdown-toggle",
+                                new Page.LocatorOptions().setHasText("Training")
+                ).click();
+                assertThat(page.locator("ul.dropdown-menu a[href='/short-game-index']")).isVisible();
+                assertThat(page.locator("a.nav-link[href='/short-game-index']")).hasCount(0);
         }
 
         private void assertHandicapIsUnderResults(final String menuLabel) {
