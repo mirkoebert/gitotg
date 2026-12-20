@@ -45,6 +45,10 @@ class AboutPagePlaywrightIT {
                 assertThat(page.locator("h1")).hasText("About Gitotg");
                 assertThat(page.locator("a[href='https://github.com/mirkoebert/gitotg']")).isVisible();
                 assertThat(page.getByText("Author: Mirko Ebert")).isVisible();
+                assertThat(page.locator(
+                                "a.dropdown-toggle",
+                                new Page.LocatorOptions().setHasText("Results")
+                )).isVisible();
                 assertDeeperExportMenu();
                 assertLoginDataNotice(
                                 "Login data",
@@ -77,6 +81,10 @@ class AboutPagePlaywrightIT {
 
                 page.navigate("http://localhost:" + port + "/about?lang=de");
                 assertThat(page).hasTitle("Gitotg: Über");
+                assertThat(page.locator(
+                                "a.dropdown-toggle",
+                                new Page.LocatorOptions().setHasText("Ergebnisse")
+                )).isVisible();
                 assertDeeperExportMenu();
                 assertLoginDataNotice(
                                 "Login-Daten",
