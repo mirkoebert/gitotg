@@ -50,7 +50,11 @@ class AboutPagePlaywrightIT {
                                 new Page.LocatorOptions().setHasText("Results")
                 )).isVisible();
                 assertHandicapIsUnderResults("Results");
-                assertDeeperExportMenu();
+                assertDeeperExportMenu("Goal");
+                page.setViewportSize(390, 844);
+                page.navigate("http://localhost:" + port + "/about");
+                page.locator("button.navbar-toggler").click();
+                assertDeeperExportMenu("Goal");
                 assertLoginDataNotice(
                                 "Login data",
                                 "Google or GitHub sends an account id.",
@@ -87,7 +91,7 @@ class AboutPagePlaywrightIT {
                                 new Page.LocatorOptions().setHasText("Ergebnisse")
                 )).isVisible();
                 assertHandicapIsUnderResults("Ergebnisse");
-                assertDeeperExportMenu();
+                assertDeeperExportMenu("Ziel");
                 assertLoginDataNotice(
                                 "Login-Daten",
                                 "Google oder GitHub übermittelt eine Konto-ID.",
@@ -101,13 +105,25 @@ class AboutPagePlaywrightIT {
                 assertThat(page.locator("a.nav-link[href='/handicap/input']")).hasCount(0);
         }
 
-        private void assertDeeperExportMenu() {
+        private void assertDeeperExportMenu(final String goalLabel) {
                 page.locator("a.dropdown-toggle", new Page.LocatorOptions().setHasText("Deeper")).click();
                 assertThat(page.locator("ul.dropdown-menu a[href='/timeline']")).isVisible();
                 assertThat(page.locator("a.nav-link[href='/timeline']")).hasCount(0);
                 assertThat(page.locator("ul.dropdown-menu a[href='/analytics']")).isVisible();
                 assertThat(page.locator("a.nav-link[href='/analytics']")).hasCount(0);
                 assertThat(page.locator("ul.dropdown-menu a[href='/api/export/all']")).hasText("Export");
+                assertThat(page.locator(
+                                "ul.navbar-nav > li > a.nav-link",
+                                new Page.LocatorOptions().setHasText(goalLabel)
+                )).hasCount(0);
+                page.locator(
+                                "ul.dropdown-menu a.dropdown-item.dropdown-toggle",
+                                new Page.LocatorOptions().setHasText(goalLabel)
+                ).click();
+                assertThat(page.locator("ul.dropdown-menu a[href='/goal/break100']")).isVisible();
+                assertThat(page.locator("ul.dropdown-menu a[href='/goal/break90']")).isVisible();
+                assertThat(page.locator("ul.dropdown-menu a[href='/goal/break80']")).isVisible();
+                assertThat(page.locator("ul.dropdown-menu a[href='/goal/alltime']")).isVisible();
         }
 
         private void assertLoginDataNotice(final String heading, final String storedId, final String notInDatabase) {
