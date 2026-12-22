@@ -21,8 +21,7 @@ public record CockpitView(
                 Integer eclectic,
                 String homeCourse,
                 Integer coursePar,
-                int roundsThisYear,
-                Double consistency
+                int roundsThisYear
 ) {
         public record MetricSnapshot(Float value, LocalDate date) {
                 static MetricSnapshot from(GMetricEntity entity) {
