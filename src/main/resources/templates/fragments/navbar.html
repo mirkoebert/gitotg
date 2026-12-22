@@ -25,6 +25,15 @@
             outline: 2px solid rgba(13, 110, 253, 0.45);
             outline-offset: 2px;
         }
+
+        .navbar .dropdown-menu .dropend > .dropdown-menu {
+            position: static;
+            border: 0;
+            margin: 0;
+            padding: 0 0 0 0.75rem;
+            box-shadow: none;
+            background: transparent;
+        }
     </style>
     <div class="container-fluid">
         <!-- Brand/Logo -->
@@ -43,24 +52,18 @@
                     <a class="nav-link" th:href="@{/cockpit}" th:text="#{nav.cockpit}">Cockpit</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" th:href="@{/timeline}" th:text="#{nav.timeline}">Timeline</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:href="@{/handicap/input}" th:text="#{nav.handicap}">Handicap</a>
-                </li>
-                <li class="nav-item">
                     <a class="nav-link" th:href="@{/gmetric}" th:text="#{nav.gmetric}">Metrics</a>
-                </li>
-                <li>
-                    <a class="nav-link" th:href="@{/analytics}" th:text="#{nav.analytics}">Analytics</a>
                 </li>
                 <li class="nav-item dropdown">
                     <a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#"
                        role="button"
                        th:text="#{nav.golfcourse}">
-                        Played Rounds
+                        Results
                     </a>
                     <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" th:href="@{/handicap/input}" th:text="#{nav.handicap}">Handicap</a>
+                        </li>
                         <li>
                             <a class="dropdown-item" th:href="@{/golfcourse}" th:text="#{nav.golfcourse.addRound}">Add Round</a>
                         </li>
@@ -73,26 +76,59 @@
                 <li class="nav-item dropdown">
                     <a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#"
                        role="button"
-                       th:text="#{nav.goal}">
-                        Goal
+                       th:text="#{nav.training}">
+                        Training
                     </a>
                     <ul class="dropdown-menu">
                         <li>
-                            <a class="dropdown-item" th:href="@{/goal/break100}" th:text="#{nav.goal.break100}">Break 100</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" th:href="@{/goal/break90}" th:text="#{nav.goal.break90}">Break 90</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" th:href="@{/goal/break80}" th:text="#{nav.goal.break80}">Break 80</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" th:href="@{/goal/alltime}" th:text="#{nav.goal.alltime}">All time</a>
+                            <a class="dropdown-item" th:href="@{/short-game-index}"
+                               th:text="#{nav.sgi}">Short Game Index</a>
                         </li>
                     </ul>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:href="@{/short-game-index}" th:text="#{nav.sgi}">Short Game Index</a>
+                <li class="nav-item dropdown">
+                    <a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-auto-close="outside"
+                       data-bs-toggle="dropdown" href="#"
+                       role="button"
+                       th:text="#{nav.deeper}">
+                        Deeper
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" th:href="@{/timeline}" th:text="#{nav.timeline}">Timeline</a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" th:href="@{/analytics}" th:text="#{nav.analytics}">Analytics</a>
+                        </li>
+                        <li class="dropend">
+                            <a aria-expanded="false" class="dropdown-item dropdown-toggle" data-bs-display="static"
+                               data-bs-toggle="dropdown" href="#" role="button"
+                               th:text="#{nav.goal}">
+                                Goal
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/goal/break100}"
+                                       th:text="#{nav.goal.break100}">Break 100</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/goal/break90}"
+                                       th:text="#{nav.goal.break90}">Break 90</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/goal/break80}"
+                                       th:text="#{nav.goal.break80}">Break 80</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/goal/alltime}"
+                                       th:text="#{nav.goal.alltime}">All time</a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" th:href="@{/api/export/all}" th:text="#{nav.deeper.export}">Export</a>
+                        </li>
+                    </ul>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/about}" th:text="#{nav.about}">About</a>

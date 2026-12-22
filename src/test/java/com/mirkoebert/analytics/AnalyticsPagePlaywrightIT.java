@@ -69,9 +69,10 @@ class AnalyticsPagePlaywrightIT {
         }
 
         @Test
-        void analyticsPage_opensFromTheGoalMenu() {
+        void analyticsPage_opensFromTheDeeperMenu() {
                 page.navigate("http://localhost:" + port + "/about");
-                page.locator("ul.dropdown-menu a[href='/analytics']").evaluate("el => el.click()");
+                page.locator("a.dropdown-toggle", new Page.LocatorOptions().setHasText("Deeper")).click();
+                page.locator("ul.dropdown-menu a[href='/analytics']").click();
 
                 assertThat(page).hasTitle("Gitotg: Analytics");
                 assertThat(page.locator("h1")).hasText("Analytics");
@@ -82,7 +83,8 @@ class AnalyticsPagePlaywrightIT {
         @Test
         void analyticsPage_showsRuleResultsForTheSeededHandicap() {
                 page.navigate("http://localhost:" + port + "/about");
-                page.locator("ul.dropdown-menu a[href='/analytics']").evaluate("el => el.click()");
+                page.locator("a.dropdown-toggle", new Page.LocatorOptions().setHasText("Deeper")).click();
+                page.locator("ul.dropdown-menu a[href='/analytics']").click();
 
                 assertThat(page.locator("#rule-results thead th").first()).hasText("Result");
                 assertThat(page.locator("#rule-results thead")).not().containsText("Reason");

@@ -2,7 +2,6 @@ package com.mirkoebert.golfmetric.eclectic;
 
 import com.mirkoebert.playedrounds.GolfCourse;
 import com.mirkoebert.playedrounds.GolfCourseCatalog;
-import com.mirkoebert.playedrounds.Hole;
 import com.mirkoebert.playedrounds.PlayedRoundEntity;
 import com.mirkoebert.playedrounds.PlayedRoundLookup;
 import com.mirkoebert.playedrounds.PlayedRoundRepository;
@@ -45,24 +44,6 @@ public class EclecticService {
                         log.info("eclecticSum {}", eclecticSum);
 
                         return (double) eclecticSum;
-                } catch (Exception e) {
-                        log.info("Can't calc eclectic hcp {}", e.getMessage());
-                        return null;
-                }
-        }
-
-        public Integer getEclecticHcpForLast10Rounds(final String userId) {
-                try {
-                        final String courseName = getHomeCourseName(userId);
-                        log.info("getEclecticHcpForLast10Rounds {} {}", courseName, userId);
-                        final GolfCourse c = catalog.findByName(courseName).get();
-
-                        List<PlayedRoundEntity> allPlayedRounds =
-                                        playedRoundRepository.findAllByUserIdAndCourseName(userId, courseName);
-                        List<PlayedRoundEntity> playedRoundsSelected = allPlayedRounds.stream().limit(10).toList();
-                        int eclecticSum = eclecticSum(c, playedRoundsSelected);
-                        log.info("eclecticSum {}", eclecticSum);
-                        return eclecticSum;
                 } catch (Exception e) {
                         log.info("Can't calc eclectic hcp {}", e.getMessage());
                         return null;
@@ -173,12 +154,5 @@ public class EclecticService {
 
         public String getHomeCourseName(final String userId) {
                 return playedRoundLookup.homeCourseName(userId);
-        }
-
-        public int getCoursePar(final String courseName) {
-                final GolfCourse c = catalog.findByName(courseName).get();
-                int coursePar = c.getHoles().stream().mapToInt(Hole::getPar).sum();
-                log.info("course name {} par {}", courseName, coursePar);
-                return coursePar;
         }
 }

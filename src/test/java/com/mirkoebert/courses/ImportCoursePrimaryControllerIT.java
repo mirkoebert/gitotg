@@ -83,7 +83,7 @@ class ImportCoursePrimaryControllerIT {
                 assertThat(html).contains("dropdown-toggle");
                 assertThat(html).contains("dropdown-menu");
                 assertThat(html).contains("dropdown-item");
-                assertThat(html).contains("Played Rounds");
+                assertThat(html).contains("Results");
                 assertThat(html).contains("Add Round");
                 assertThat(html).contains("Import course");
                 assertThat(html).contains("href=\"" + IMPORT_PATH + "\"");
@@ -98,7 +98,7 @@ class ImportCoursePrimaryControllerIT {
                 assertThat(html).contains("<title>Gitotg: Platz importieren</title>");
                 assertThat(html).contains(">Platz importieren</h1>");
                 assertThat(html).contains(">Importieren</button>");
-                assertThat(html).contains("Gespielte Runden");
+                assertThat(html).contains("Ergebnisse");
                 assertThat(html).contains("Runde hinzufügen");
                 assertThat(html).contains("Platz importieren");
         }

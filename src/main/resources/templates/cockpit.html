@@ -69,32 +69,6 @@
     <div class="col-12 col-md-6 col-lg-4">
         <div class="card h-100">
             <div class="card-body">
-                <h2 class="h5 card-title" th:text="#{cockpit.goals}">Goals</h2>
-                <p class="mb-1">
-                    <span th:text="#{nav.goal.break100}">Break 100</span>:
-                    <span th:text="${cockpit.break100().percentage()}">0</span>%
-                </p>
-                <p class="mb-1">
-                    <span th:text="#{nav.goal.break90}">Break 90</span>:
-                    <span th:text="${cockpit.break90().percentage()}">0</span>%
-                </p>
-                <p class="mb-1">
-                    <span th:text="#{nav.goal.break80}">Break 80</span>:
-                    <span th:text="${cockpit.break80().percentage()}">0</span>%
-                </p>
-                <p class="mb-3">
-                    <span th:text="#{nav.goal.alltime}">All time</span>:
-                    <span th:text="${cockpit.alltime().percentage()}">0</span>%
-                </p>
-                <a class="btn btn-outline-primary btn-sm" th:href="@{/goal/break100}"
-                   th:text="#{cockpit.open.goals}">Open Goals</a>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-12 col-md-6 col-lg-4">
-        <div class="card h-100">
-            <div class="card-body">
                 <h2 class="h5 card-title" th:text="#{cockpit.lastRound}">Last round</h2>
                 <th:block th:if="${cockpit.lastRound() != null}">
                     <p class="mb-1" th:text="${cockpit.lastRound().courseName()}">Course</p>
@@ -124,53 +98,8 @@
     <div class="col-12 col-md-6 col-lg-4">
         <div class="card h-100">
             <div class="card-body">
-                <h2 class="h5 card-title" th:text="#{cockpit.export}">Export all data</h2>
-                <p class="mb-3 text-muted" th:text="#{cockpit.export.hint}">Download a ZIP of your CSV files.</p>
-                <a class="btn btn-outline-primary btn-sm" th:href="@{/api/export/all}"
-                   th:text="#{common.zip}">ZIP</a>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-12 col-md-6 col-lg-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h2 class="h5 card-title" th:text="#{cockpit.eclectic}">Eclectic</h2>
-                <p class="display-6 mb-1" th:if="${cockpit.eclectic() != null}" th:text="${cockpit.eclectic()}">22</p>
-                <p class="display-6 mb-1 text-muted" th:if="${cockpit.eclectic() == null}"
-                   th:text="#{trend.notEnoughData}">not enough data available</p>
-                <p class="mb-1">
-                    <span th:text="#{cockpit.eclectic.homeCourse}">Home course</span>:
-                    <span th:if="${cockpit.homeCourse() != null}" th:text="${cockpit.homeCourse()}">CourseName</span>
-                    <span th:if="${cockpit.homeCourse() == null}" th:text="#{trend.notEnoughData}">not enough data available</span>
-                </p>
-                <p class="mb-1">
-                    <span th:text="#{cockpit.eclectic.par}">Par</span>:
-                    <span th:if="${cockpit.coursePar() != null}" th:text="${cockpit.coursePar()}">35</span>
-                    <span th:if="${cockpit.coursePar() == null}" th:text="#{trend.notEnoughData}">not enough data available</span>
-                </p>
-                <p class="mb-0 text-muted" th:text="#{cockpit.eclectic.basis}">Based on last 10 rounds</p>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-12 col-md-6 col-lg-4">
-        <div class="card h-100">
-            <div class="card-body">
                 <h2 class="h5 card-title" th:text="#{cockpit.roundsThisYear}">Played rounds this year</h2>
                 <p class="display-6 mb-0" th:text="${cockpit.roundsThisYear()}">0</p>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-12 col-md-6 col-lg-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h2 class="h5 card-title" th:text="#{cockpit.consistency}">Consistency</h2>
-                <p class="display-6 mb-0" th:if="${cockpit.consistency() != null}"
-                   th:text="${#numbers.formatDecimal(cockpit.consistency(), 1, 1)}">2.9</p>
-                <p class="display-6 mb-0 text-muted" th:if="${cockpit.consistency() == null}"
-                   th:text="#{trend.notEnoughData}">not enough data available</p>
             </div>
         </div>
     </div>
