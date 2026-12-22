@@ -6,7 +6,6 @@ import com.mirkoebert.goal.GoalEnum;
 import com.mirkoebert.playedrounds.CourseService;
 import com.mirkoebert.golfmetric.GMetricService;
 import com.mirkoebert.golfmetric.GMetricType;
-import com.mirkoebert.golfmetric.eclectic.EclecticService;
 import com.mirkoebert.handicap.HcpService;
 import com.mirkoebert.sgi.SgiHcpAggregatedService;
 import com.mirkoebert.sgi.SingleTestResultRepository;
@@ -14,7 +13,6 @@ import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
 import java.time.Year;
-import java.util.NoSuchElementException;
 
 @Service
 @RequiredArgsConstructor
@@ -26,7 +24,6 @@ public class CockpitService {
         private final ChecklistService checklistService;
         private final CourseService courseService;
         private final AdvisorService advisorService;
-        private final EclecticService eclecticService;
 
         public @NonNull CockpitView load(@NonNull final String userId) {
                 Integer sgiHcp = singleTestResultRepository.countByUserId(userId) > 0
@@ -40,7 +37,6 @@ public class CockpitService {
                         .map(CockpitView.RoundSnapshot::from)
                         .orElse(null);
 
-                final String homeCourse = homeCourseName(userId);
                 return new CockpitView(
                                 hcpService.findLatestByUserId(userId),
                                 sgiHcp,
@@ -62,29 +58,7 @@ public class CockpitService {
                                 checklistService.getProgress(userId, GoalEnum.ALLTIME),
                                 lastRound,
                                 advisorService.getAdvise(userId),
-                                eclecticService.getEclecticHcpForLast10Rounds(userId),
-                                homeCourse,
-                                coursePar(homeCourse),
                                 courseService.countRoundsInYear(userId, Year.now().getValue())
                 );
-        }
-
-        private String homeCourseName(String userId) {
-                try {
-                        return eclecticService.getHomeCourseName(userId);
-                } catch (NoSuchElementException ex) {
-                        return null;
-                }
-        }
-
-        private Integer coursePar(final String homeCourse) {
-                if (homeCourse == null) {
-                        return null;
-                }
-                try {
-                        return eclecticService.getCoursePar(homeCourse);
-                } catch (NoSuchElementException ex) {
-                        return null;
-                }
         }
 }
