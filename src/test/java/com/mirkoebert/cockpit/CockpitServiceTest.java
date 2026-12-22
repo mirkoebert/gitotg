@@ -1,9 +1,6 @@
 package com.mirkoebert.cockpit;
 
 import com.mirkoebert.advisor.AdvisorService;
-import com.mirkoebert.checklist.ChecklistProgress;
-import com.mirkoebert.checklist.ChecklistService;
-import com.mirkoebert.goal.GoalEnum;
 import com.mirkoebert.playedrounds.CourseService;
 import com.mirkoebert.playedrounds.PlayedRoundEntity;
 import com.mirkoebert.golfmetric.GMetricEntity;
@@ -39,15 +36,13 @@ class CockpitServiceTest {
         @MockitoBean
         private GMetricService gMetricService;
         @MockitoBean
-        private ChecklistService checklistService;
-        @MockitoBean
         private CourseService courseService;
         @MockitoBean
         private AdvisorService advisorService;
 
         @Test
         void load_emptyUser_hasNoSgiHcpRoundOrMetrics() {
-                stubEmptyHcpAndGoals();
+                stubEmptyHcp();
                 when(singleTestResultRepository.countByUserId(USER)).thenReturn(0);
                 when(gMetricService.findLatestByUserIdAndType(USER, GMetricType.LOST_BALLS_PER_9HOLES)).thenReturn(null);
                 when(gMetricService.findLatestByUserIdAndType(USER, GMetricType.BOGEY_PLUS)).thenReturn(null);
@@ -62,7 +57,6 @@ class CockpitServiceTest {
                 assertThat(view.bogey().present()).isFalse();
                 assertThat(view.doubleBogey().present()).isFalse();
                 assertThat(view.lastRound()).isNull();
-                assertThat(view.break100().percentage()).isZero();
                 assertThat(view.advice()).isEqualTo("Start a test.");
         }
 
@@ -84,10 +78,6 @@ class CockpitServiceTest {
                         .thenReturn(metric(GMetricType.BOGEY_PLUS, 5));
                 when(gMetricService.findLatestByUserIdAndType(USER, GMetricType.DOUBLE_BOGEY_PLUS))
                         .thenReturn(metric(GMetricType.DOUBLE_BOGEY_PLUS, 1));
-                when(checklistService.getProgress(USER, GoalEnum.BREAK100)).thenReturn(ChecklistProgress.of(4, 8));
-                when(checklistService.getProgress(USER, GoalEnum.BREAK90)).thenReturn(ChecklistProgress.of(1, 4));
-                when(checklistService.getProgress(USER, GoalEnum.BREAK80)).thenReturn(ChecklistProgress.of(0, 2));
-                when(checklistService.getProgress(USER, GoalEnum.ALLTIME)).thenReturn(ChecklistProgress.of(2, 14));
                 when(courseService.findRoundsForUser(USER))
                         .thenReturn(List.of(
                                         PlayedRoundEntity
@@ -115,8 +105,6 @@ class CockpitServiceTest {
                 assertThat(view.lostBalls().value()).isEqualTo(2);
                 assertThat(view.bogey().value()).isEqualTo(5);
                 assertThat(view.doubleBogey().value()).isEqualTo(1);
-                assertThat(view.break100().percentage()).isEqualTo(50);
-                assertThat(view.alltime().percentage()).isEqualTo(14);
                 assertThat(view.lastRound().courseName()).isEqualTo("Fischland");
                 assertThat(view.lastRound().totalStrokes()).isEqualTo(11);
                 assertThat(view.lastRound().lostBalls()).isEqualTo(1);
@@ -137,7 +125,6 @@ class CockpitServiceTest {
                 when(gMetricService.findLatestByUserIdAndType(USER, GMetricType.LOST_BALLS_PER_9HOLES)).thenReturn(null);
                 when(gMetricService.findLatestByUserIdAndType(USER, GMetricType.BOGEY_PLUS)).thenReturn(null);
                 when(gMetricService.findLatestByUserIdAndType(USER, GMetricType.DOUBLE_BOGEY_PLUS)).thenReturn(null);
-                stubEmptyGoals();
                 when(courseService.findRoundsForUser(USER)).thenReturn(List.of());
                 when(advisorService.getAdvise(USER)).thenReturn("Keep going.");
 
@@ -149,7 +136,7 @@ class CockpitServiceTest {
                 assertThat(view.lostBalls().present()).isFalse();
         }
 
-        private void stubEmptyHcpAndGoals() {
+        private void stubEmptyHcp() {
                 when(hcpService.findLatestByUserId(USER))
                         .thenReturn(HcpScoreOutFormattedDTO
                                 .builder()
@@ -158,14 +145,6 @@ class CockpitServiceTest {
                                 .trend("not enough data available")
                                 .build()
                         );
-                stubEmptyGoals();
-        }
-
-        private void stubEmptyGoals() {
-                when(checklistService.getProgress(USER, GoalEnum.BREAK100)).thenReturn(ChecklistProgress.of(0, 8));
-                when(checklistService.getProgress(USER, GoalEnum.BREAK90)).thenReturn(ChecklistProgress.of(0, 4));
-                when(checklistService.getProgress(USER, GoalEnum.BREAK80)).thenReturn(ChecklistProgress.of(0, 2));
-                when(checklistService.getProgress(USER, GoalEnum.ALLTIME)).thenReturn(ChecklistProgress.of(0, 14));
         }
 
         private static GMetricEntity metric(GMetricType type, int value) {
